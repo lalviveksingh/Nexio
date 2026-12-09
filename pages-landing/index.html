@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NEXIO — Website Concepts</title>
+  <title>NEXIO — Website Versions</title>
   <meta name="description" content="Three website design concepts for NEXIO R&D TECH PRIVATE LIMITED — interactive demos." />
-  <link rel="icon" href="Nexio-1/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="Nexio-4/favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet" />
@@ -37,6 +37,11 @@
     .tag { font-style: italic; color: var(--muted); margin: 0; }
     .body p.desc { margin: 0; color: var(--muted); font-size: .95rem; }
     .open { margin-top: auto; padding-top: 10px; font-weight: 600; display: inline-flex; gap: 8px; align-items: center; }
+    .featured { padding-bottom: 32px; }
+    .c4 { flex-direction: column; }
+    .c4 .swatch { background: #fff8ef; color: #2f5455; border-bottom: 1px solid var(--line); height: 140px; }
+    @media (min-width: 900px) { .c4 { flex-direction: row; } .c4 .swatch { width: 320px; height: auto; border-bottom: 0; border-right: 1px solid var(--line); } }
+    .earlier { font-family: Sora, Inter, sans-serif; font-size: 1.1rem; letter-spacing: -0.02em; margin: 8px auto 16px; color: var(--muted); }
     .note { border-top: 1px solid var(--line); padding: 24px 0 40px; color: var(--muted); font-size: .88rem; }
     .note p { margin: 0 0 8px; max-width: 80ch; }
   </style>
@@ -44,10 +49,24 @@
 <body>
   <header class="wrap">
     <p class="kicker">NEXIO R&amp;D Tech Private Limited · Website concepts</p>
-    <h1>Three directions for the NEXIO website.</h1>
-    <p class="intro">Each concept is a complete, clickable six-page responsive website with the same content: Home, About, Products &amp; Services, Classroom Solutions, Interactive Flat Panels and Contact. All three have light and dark themes. Open each one to compare the look, typography and motion.</p>
+    <h1>NEXIO website versions.</h1>
+    <p class="intro">Version 4 is the latest, refined direction. Versions 1–3 are the original design concepts, kept for comparison. Each one is a complete, clickable six-page responsive website with the same content: Home, About, Products &amp; Services, Classroom Solutions, Interactive Flat Panels and Contact. All three have light and dark themes. Open each one to compare the look, typography and motion.</p>
   </header>
 
+  <section class="wrap featured" aria-labelledby="v4-title">
+    <a class="card c4" href="Nexio-4/">
+      <div class="swatch"><span>04</span><div class="dots" aria-hidden="true"><i style="background:#2f5455"></i><i style="background:#faa33b"></i><i style="background:#111c36"></i></div></div>
+      <div class="body">
+        <p class="kicker" style="margin:0">Latest · refined from Version 2 with the new NEXIO R&amp;D Tech brand</p>
+        <h2 id="v4-title">Nexio-4 · Version 4</h2>
+        <p class="tag">“Connected technology. Smarter learning.”</p>
+        <p class="desc">The new orange and teal identity, an expanded product range, interactive flat panel specifications, a schema-driven enquiry form and the <strong>Classroom Studio</strong>, a working in-browser classroom demo with whiteboard, lessons, quizzes and presentation tools.</p>
+        <span class="open">Open Version 4 →</span>
+      </div>
+    </a>
+  </section>
+
+  <h2 class="wrap earlier">Earlier concepts</h2>
   <main class="wrap grid">
     <a class="card c1" href="Nexio-1/">
       <div class="swatch"><span>01</span><div class="dots" aria-hidden="true"><i style="background:#fff"></i><i style="background:#3f776d"></i><i style="background:#1f2925"></i></div></div>
