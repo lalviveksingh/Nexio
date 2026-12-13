@@ -18,7 +18,7 @@
 - **Logo.** The only supplied files for the new logo were `Nexio business logo.pdf` and `Logo.jpeg`. `Nexio.svg` in the parent folder is the *old* green logo. A true vector SVG was produced from the PDF's embedded glyph outlines. The PDF's faint blur shadow was dropped (the brief says no shadows). The favicon uses the orange "N" square, padded square; a separate symbol asset should be confirmed by NEXIO.
 - **Product imagery.** No approved product photos exist for PCs, AIOs, TVs, servers and so on. Instead of unlicensed stock, product cards use custom neutral SVG renders (`components/ProductArt.tsx`, one style, no text or logos). Replace them with approved photography when available.
 - **Supplier-specific names avoided.** "Feather Touch" became "zero-gap writing", "Bright AI Agent" became "AI teaching agent", PhET became "interactive science simulations", and "as per NCERT" became "curriculum e-content (availability to be confirmed)".
-- **Admin field builder.** Not built. It needs a backend that GitHub Pages can't provide (see README for options A, B and C). The form is already schema-driven, so adding the backend means swapping the schema's source, not rewriting the form.
+- **Admin field builder / database.** Not built, by client decision (13 Dec 2026): no admin, no database, no Supabase. Enquiries are emailed as an Excel attachment instead (see README → Enquiry pipeline).
 - **Dark theme.** Kept from V2 (light by default, OS setting ignored) and re-tokenised in teal and ink. The header uses the on-dark logo from page 2 of the PDF.
 - **Fonts.** Plus Jakarta Sans and Inter only (V2's Space Mono was dropped to keep two families).
 
@@ -62,9 +62,9 @@
 
 ## 4. Open items needing NEXIO input
 
-1. Business phone, email, WhatsApp number and address: set them via environment variables.
-2. SMTP provider credentials and the enquiry inbox, plus a Node host (Pages cannot send email).
-3. **Backend choice for the admin field builder** (README options A, B or C).
+1. ~~Phones, email, WhatsApp~~: done (13 Dec 2026). Address/hours still to be supplied.
+2. Email provider credentials (Resend API key or Gmail App Password) and a NEXIO-owned Vercel project: see README → Email service setup / Deploying to Vercel.
+3. ~~Admin field builder~~: dropped by client decision.
 4. Approved privacy and consent copy for the form, and a privacy policy page.
 5. Exact panel SKU datasheet. Confirm:
    - camera (48 MP or 13 MP);

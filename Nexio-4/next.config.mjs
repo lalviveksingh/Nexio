@@ -17,6 +17,8 @@ const nextConfig = isPages
     }
   : {
       poweredByHeader: false,
+      // Keep server-only libraries out of the bundler; they run in the Node.js runtime.
+      serverExternalPackages: ["exceljs", "nodemailer"],
       reactStrictMode: true,
       images: {
         formats: ["image/avif", "image/webp"],

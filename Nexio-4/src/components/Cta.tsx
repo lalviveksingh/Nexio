@@ -1,5 +1,7 @@
 import { ButtonLink } from "@/components/ui";
 import { Reveal } from "@/components/Motion";
+import { siteConfig } from "@/config/site";
+import { WhatsAppLink } from "@/components/WhatsApp";
 
 export function Cta({
   code = "NX/END",
@@ -39,6 +41,15 @@ export function Cta({
               )}
             </div>
           </div>
+          <p className="cta-contact">
+            <span>Prefer to talk?</span>
+            {siteConfig.contact.phones.map((p) => (
+              <a key={p.tel} href={p.tel} aria-label={`Call ${p.display}`}>
+                {p.display}
+              </a>
+            ))}
+            <WhatsAppLink className="cta-wa" label="WhatsApp" />
+          </p>
         </Reveal>
       </div>
     </section>

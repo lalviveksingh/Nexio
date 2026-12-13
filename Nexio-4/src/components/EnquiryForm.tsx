@@ -1,24 +1,39 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
-import { AlertCircle, CheckCircle2, Info, Loader2, MessageCircle } from "lucide-react";
+import { AlertCircle, CheckCircle2, Info, Loader2 } from "lucide-react";
 import { enquiryForm, ENQUIRY_TYPES } from "@/data/enquiryForm";
 import {
   activeFields, isVisible, validateAll, validateField,
   type Errors, type FormField, type SubmitResponse, type Values,
 } from "@/lib/formSchema";
-import { whatsappHref } from "@/config/site";
+import { WhatsAppLink } from "@/components/WhatsApp";
 
 /** True only in the static GitHub Pages demo build (see scripts/build-pages.mjs). */
 const DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE === "true";
 
-type Status = "idle" | "submitting" | "success" | "not-configured" | "error" | "rate-limited";
+type Status = "idle" | "submitting" | "success" | "not-configured" | "error" | "unknown" | "rate-limited";
+
+const newKey = () =>
+  typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /**
  * Renders any FormSchema. Field order, labels, options, required flags, validation
  * and conditional visibility all come from data (src/data/enquiryForm.ts).
  */
-export function EnquiryForm({ defaultType, source = "website", title }: { defaultType?: string; source?: string; title?: string }) {
+export function EnquiryForm({
+  defaultType,
+  source = "website",
+  title,
+  showWhatsApp = true,
+}: {
+  defaultType?: string;
+  source?: string;
+  title?: string;
+  /** Hide the in-form WhatsApp button where the page already shows one (e.g. Contact). */
+  showWhatsApp?: boolean;
+}) {
   const schema = enquiryForm;
   const uid = useId();
   const [values, setValues] = useState<Values>(() => ({ enquiryType: defaultType ?? "", sourcePage: source }));
@@ -30,6 +45,13 @@ export function EnquiryForm({ defaultType, source = "website", title }: { defaul
   const startedAt = useRef(0);
   const summaryRef = useRef<HTMLDivElement>(null);
   const statusRef = useRef<HTMLDivElement>(null);
+  /** Guards against double-clicks / parallel submits from this form session. */
+  const inFlight = useRef(false);
+  /**
+   * Idempotency key for the current enquiry. Reused for every retry of the SAME values
+   * (so a retry never emails twice), replaced when the values change or after success.
+   */
+  const attempt = useRef<{ key: string; fingerprint: string } | null>(null);
 
   useEffect(() => {
     startedAt.current = Date.now();
@@ -66,7 +88,7 @@ export function EnquiryForm({ defaultType, source = "website", title }: { defaul
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (status === "submitting") return;
+    if (inFlight.current) return;
     setSubmitted(true);
     const found = validateAll(schema, values);
     setErrors(found);
@@ -74,52 +96,73 @@ export function EnquiryForm({ defaultType, source = "website", title }: { defaul
       requestAnimationFrame(() => summaryRef.current?.focus());
       return;
     }
+    inFlight.current = true;
     setStatus("submitting");
-    if (DEMO_MODE) {
-      await new Promise((r) => setTimeout(r, 500));
-      setStatus("not-configured");
-      requestAnimationFrame(() => statusRef.current?.focus());
-      return;
-    }
     try {
-      const res = await fetch("/api/enquiry", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...values, website: honeypot, startedAt: startedAt.current }),
-      });
-      const body = (await res.json().catch(() => ({ ok: false, code: "SEND_FAILED" }))) as SubmitResponse;
-      if (body.ok) {
-        setSubmissionId(body.id);
-        setStatus("success");
-      } else if (body.code === "VALIDATION") {
-        setErrors(body.errors);
-        setStatus("idle");
-        requestAnimationFrame(() => summaryRef.current?.focus());
+      if (DEMO_MODE) {
+        await sleep(500);
+        setStatus("not-configured");
         return;
-      } else setStatus(body.code === "EMAIL_NOT_CONFIGURED" ? "not-configured" : body.code === "RATE_LIMITED" ? "rate-limited" : "error");
+      }
+      const fingerprint = JSON.stringify(values);
+      if (!attempt.current || attempt.current.fingerprint !== fingerprint) attempt.current = { key: newKey(), fingerprint };
+      const payload = JSON.stringify({ ...values, website: honeypot, startedAt: startedAt.current, idempotencyKey: attempt.current.key });
+
+      // A 409 means the server is still processing this same key — wait and ask again (same key).
+      for (let tries = 0; tries < 4; tries++) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 30_000);
+        let res: Response;
+        try {
+          res = await fetch("/api/enquiry", { method: "POST", headers: { "Content-Type": "application/json" }, body: payload, signal: controller.signal });
+        } finally {
+          clearTimeout(timer);
+        }
+        const body = (await res.json().catch(() => ({ ok: false, code: "SEND_FAILED" }))) as SubmitResponse;
+        if (body.ok) {
+          setSubmissionId(body.id);
+          setStatus("success");
+          attempt.current = null;
+          return;
+        }
+        if (body.code === "IN_PROGRESS") {
+          await sleep(2500);
+          continue;
+        }
+        if (body.code === "VALIDATION") {
+          setErrors(body.errors);
+          setStatus("idle");
+          requestAnimationFrame(() => summaryRef.current?.focus());
+          return;
+        }
+        setStatus(body.code === "EMAIL_NOT_CONFIGURED" ? "not-configured" : body.code === "RATE_LIMITED" ? "rate-limited" : "error");
+        return;
+      }
+      setStatus("unknown");
     } catch {
-      setStatus("error");
+      // Network error or timeout: the server may or may not have accepted it. Keep the key for a safe retry.
+      setStatus("unknown");
+    } finally {
+      inFlight.current = false;
+      requestAnimationFrame(() => statusRef.current?.focus());
     }
-    requestAnimationFrame(() => statusRef.current?.focus());
   }
 
   const errorList = visible.filter((f) => errors[f.id]);
   const typeLabel = ENQUIRY_TYPES.find((t) => t.value === values.enquiryType)?.label;
-  const wa = whatsappHref(
-    [`Hello NEXIO, I have an enquiry${typeLabel ? ` (${typeLabel})` : ""}.`, values.product ? `Product: ${values.product}` : "", values.message ? `${values.message}` : ""]
-      .filter(Boolean)
-      .join("\n"),
-  );
+  const waMessage = [`Hello NEXIO, I have an enquiry${typeLabel ? ` (${typeLabel})` : ""}.`, values.product ? `Product: ${values.product}` : "", values.message ? `${values.message}` : ""]
+    .filter(Boolean)
+    .join("\n");
 
   if (status === "success") {
     return (
       <div className="form-status form-status-success" role="status" tabIndex={-1} ref={statusRef}>
         <CheckCircle2 size={28} aria-hidden="true" />
         <div>
-          <h3>Thank you — your enquiry has been sent.</h3>
+          <h3>Thank you — your enquiry has been submitted.</h3>
           <p>
-            The NEXIO team has received it{submissionId ? ` (reference ${submissionId})` : ""} and will reply using the contact
-            details you provided.
+            It has been accepted for delivery to the NEXIO team{submissionId ? ` (reference ${submissionId})` : ""}. We will reply
+            using the contact details you provided.
           </p>
           <button type="button" className="btn btn-secondary" onClick={() => { setStatus("idle"); setValues({ enquiryType: "", sourcePage: source }); setSubmitted(false); }}>
             Send another enquiry
@@ -269,7 +312,7 @@ export function EnquiryForm({ defaultType, source = "website", title }: { defaul
       </div>
 
       <div className="form-actions">
-        <button type="submit" className="btn btn-lg" disabled={status === "submitting"}>
+        <button type="submit" className="btn btn-lg" disabled={status === "submitting"} aria-busy={status === "submitting"}>
           {status === "submitting" ? (
             <>
               <Loader2 className="spin" size={18} aria-hidden="true" />
@@ -279,12 +322,7 @@ export function EnquiryForm({ defaultType, source = "website", title }: { defaul
             <span>Send enquiry</span>
           )}
         </button>
-        {wa && (
-          <a className="btn btn-secondary btn-lg" href={wa} target="_blank" rel="noopener noreferrer">
-            <MessageCircle size={18} aria-hidden="true" />
-            <span>Chat on WhatsApp</span>
-          </a>
-        )}
+        {showWhatsApp && <WhatsAppLink className="btn btn-whatsapp btn-lg" message={waMessage} />}
       </div>
       <p className="form-privacy">Your details are used only to respond to this enquiry. {/* TODO(NEXIO): approved privacy/consent copy */}</p>
 
@@ -293,10 +331,10 @@ export function EnquiryForm({ defaultType, source = "website", title }: { defaul
           <div className="form-status form-status-info">
             <Info size={22} aria-hidden="true" />
             <div>
-              <h3>Email delivery is not set up yet</h3>
+              <h3>Online enquiries are not available here yet</h3>
               <p>
-                This is a demo website. Your enquiry passed validation but was <strong>not sent</strong>, because the email service
-                has not been configured. Your details are still in the form.
+                Your enquiry passed validation but was <strong>not sent</strong>, because email delivery is not active on this copy of
+                the website. Your details are still in the form — please call, email or WhatsApp NEXIO instead.
               </p>
             </div>
           </div>
@@ -306,7 +344,22 @@ export function EnquiryForm({ defaultType, source = "website", title }: { defaul
             <AlertCircle size={22} aria-hidden="true" />
             <div>
               <h3>Your enquiry could not be sent</h3>
-              <p>Something went wrong on our side. Your details are still in the form — please try again in a moment.</p>
+              <p>
+                Our email service did not accept it, so NEXIO has <strong>not</strong> received it yet. Your details are still in the
+                form — press <strong>Send enquiry</strong> again in a moment, or contact us by phone or WhatsApp.
+              </p>
+            </div>
+          </div>
+        )}
+        {status === "unknown" && (
+          <div className="form-status form-status-error">
+            <AlertCircle size={22} aria-hidden="true" />
+            <div>
+              <h3>We couldn’t confirm your enquiry</h3>
+              <p>
+                The connection was interrupted, so we can’t tell whether it reached us. Your details are still in the form — press
+                <strong> Send enquiry</strong> again. Retrying the same enquiry will not send a duplicate.
+              </p>
             </div>
           </div>
         )}

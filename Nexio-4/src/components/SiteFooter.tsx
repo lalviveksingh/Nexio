@@ -1,14 +1,13 @@
 import Link from "next/link";
-import { siteConfig, navItems, whatsappHref } from "@/config/site";
+import { siteConfig, navItems } from "@/config/site";
+import { WhatsAppLink } from "@/components/WhatsApp";
 import { concept } from "@/config/concept";
 import { categories } from "@/data/content";
 import { Logo } from "@/components/Logo";
 
 export function SiteFooter() {
   const { contact } = siteConfig;
-  const wa = whatsappHref("Hello NEXIO, I would like to make an enquiry.");
   const year = new Date().getFullYear();
-  const hasContact = contact.phone || contact.email || contact.address || wa;
 
   return (
     <footer className="site-footer">
@@ -49,32 +48,24 @@ export function SiteFooter() {
 
         <div className="footer-col">
           <p className="footer-heading">Contact</p>
-          {hasContact ? (
-            <ul>
-              {contact.phone && (
-                <li>
-                  <a href={`tel:${contact.phone.replace(/\s/g, "")}`}>{contact.phone}</a>
-                </li>
-              )}
-              {contact.email && (
-                <li>
-                  <a href={`mailto:${contact.email}`}>{contact.email}</a>
-                </li>
-              )}
-              {wa && (
-                <li>
-                  <a href={wa} target="_blank" rel="noopener noreferrer">
-                    WhatsApp
-                  </a>
-                </li>
-              )}
-              {contact.address && <li className="footer-address">{contact.address}</li>}
-            </ul>
-          ) : (
-            <p className="footer-muted">
-              Contact details will be published soon. Until then, please use the <Link href="/contact">enquiry form</Link>.
-            </p>
-          )}
+          <ul>
+            {contact.phones.map((p) => (
+              <li key={p.tel}>
+                <a href={p.tel} aria-label={`Call ${p.display}`}>
+                  {p.display}
+                </a>
+              </li>
+            ))}
+            <li>
+              <a href={`mailto:${contact.email}`} className="contact-email">
+                {contact.email}
+              </a>
+            </li>
+            <li>
+              <WhatsAppLink className="footer-wa" />
+            </li>
+            {contact.address && <li className="footer-address">{contact.address}</li>}
+          </ul>
           {siteConfig.social.length > 0 && (
             <ul className="footer-social">
               {siteConfig.social.map((s) => (

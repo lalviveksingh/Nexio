@@ -1319,3 +1319,109 @@
     aspect-ratio: 16 / 8;
   }
 }
+
+/* ---------- Official contact: phones, email, WhatsApp ---------- */
+:root {
+  --wa-green: #25d366; /* official WhatsApp brand green */
+  --wa-ink: #073d26; /* dark glyph/text on green: ~7:1 contrast */
+}
+.wa-icon {
+  flex: none;
+}
+.wa-green {
+  color: #128c7e;
+}
+.btn-whatsapp {
+  --btn-bg: var(--wa-green);
+  --btn-ink: var(--wa-ink);
+  --btn-border: var(--wa-green);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+.btn-whatsapp:hover {
+  --btn-bg: #1fbe5b;
+  --btn-border: #1fbe5b;
+  --btn-ink: var(--wa-ink);
+}
+.contact-email {
+  overflow-wrap: anywhere;
+}
+.contact-list dd + dd {
+  margin-top: 4px;
+}
+.contact-list dd a {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+}
+.footer-wa,
+.cta-wa {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+}
+.footer-wa .wa-icon,
+.cta-wa .wa-icon {
+  color: #128c7e;
+}
+[data-theme="dark"] .footer-wa .wa-icon,
+[data-theme="dark"] .cta-wa .wa-icon,
+[data-theme="dark"] .wa-green {
+  color: var(--wa-green);
+}
+.cta-contact {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+  padding-top: 18px;
+  border-top: 1px solid color-mix(in srgb, var(--cta) 35%, transparent);
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+.cta-contact a {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  font-weight: 700;
+  color: var(--brand);
+  text-decoration: none;
+}
+.cta-contact a:hover {
+  text-decoration: underline;
+}
+.wa-float {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--wa-green);
+  color: var(--wa-ink);
+  box-shadow: 0 6px 18px -6px rgba(17, 28, 54, 0.45), 0 0 0 3px #ffffff;
+  transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+.wa-float:hover,
+.wa-float:focus-visible {
+  transform: translateY(-2px) scale(1.04);
+}
+body.nav-open .wa-float {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wa-float {
+    transition: none;
+  }
+}
+/* Keep the floating WhatsApp button clear of the footer's last line. */
+.footer-bottom {
+  padding-right: 76px;
+}

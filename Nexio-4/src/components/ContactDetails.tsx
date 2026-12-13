@@ -1,28 +1,18 @@
-import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
-import { siteConfig, whatsappHref } from "@/config/site";
+import { Clock, Mail, MapPin, Phone } from "lucide-react";
+import { siteConfig } from "@/config/site";
+import { WhatsAppIcon, WhatsAppLink } from "@/components/WhatsApp";
 
-/**
- * Contact channels. Every value comes from configuration; unconfigured values show an
- * honest "to be confirmed" note instead of an invented number, email or address.
- */
+/** Official NEXIO contact channels (from src/config/site.ts). Address/hours appear only once supplied. */
 export function ContactDetails() {
   const { contact } = siteConfig;
-  const wa = whatsappHref("Hello NEXIO, I would like to make an enquiry.");
-  const pending = <span className="contact-pending">To be confirmed</span>;
-
   return (
     <div className="contact-details">
       <div className="contact-whatsapp">
-        <MessageCircle size={22} aria-hidden="true" />
+        <WhatsAppIcon size={24} className="wa-green" />
         <div>
           <p className="contact-label">WhatsApp</p>
-          {wa ? (
-            <a className="btn btn-primary" href={wa} target="_blank" rel="noopener noreferrer">
-              <span>Chat on WhatsApp</span>
-            </a>
-          ) : (
-            <p className="contact-note">The WhatsApp business number will be added here once confirmed.</p>
-          )}
+          <WhatsAppLink className="btn btn-whatsapp" />
+          <p className="contact-note">Direct chat with NEXIO on +91 9911837655.</p>
         </div>
       </div>
       <dl className="contact-list">
@@ -30,20 +20,32 @@ export function ContactDetails() {
           <dt>
             <Phone size={18} aria-hidden="true" /> Phone
           </dt>
-          <dd>{contact.phone ? <a href={`tel:${contact.phone.replace(/\s/g, "")}`}>{contact.phone}</a> : pending}</dd>
+          {contact.phones.map((p) => (
+            <dd key={p.tel}>
+              <a href={p.tel} aria-label={`Call ${p.display}`}>
+                {p.display}
+              </a>
+            </dd>
+          ))}
         </div>
         <div>
           <dt>
             <Mail size={18} aria-hidden="true" /> Email
           </dt>
-          <dd>{contact.email ? <a href={`mailto:${contact.email}`}>{contact.email}</a> : pending}</dd>
+          <dd>
+            <a href={`mailto:${contact.email}`} className="contact-email">
+              {contact.email}
+            </a>
+          </dd>
         </div>
-        <div>
-          <dt>
-            <MapPin size={18} aria-hidden="true" /> Address
-          </dt>
-          <dd>{contact.address ?? pending}</dd>
-        </div>
+        {contact.address && (
+          <div>
+            <dt>
+              <MapPin size={18} aria-hidden="true" /> Address
+            </dt>
+            <dd>{contact.address}</dd>
+          </div>
+        )}
         {contact.hours && (
           <div>
             <dt>

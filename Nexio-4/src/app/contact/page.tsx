@@ -40,7 +40,7 @@ export default function ContactPage() {
               <span>Server-side delivery</span>
             </div>
             <div className="form-module-body">
-              <EnquiryForm source="contact" />
+              <EnquiryForm source="contact" showWhatsApp={false} />
             </div>
           </Reveal>
           <Reveal delay={0.1} as="section" className="contact-panel">

@@ -1,17 +1,26 @@
 /**
- * Central business configuration.
+ * Central business configuration — the single source for contact details.
  *
- * TODO(client): every contact value below is intentionally EMPTY until NEXIO supplies
- * verified details. Set them through environment variables (see `.env.example`).
- * Nothing here is fabricated — when a value is missing the UI shows an honest
- * "to be confirmed" state instead of a made-up phone, email or address.
- *
- * NEXT_PUBLIC_* values are inlined at build time, so rebuild after changing them.
+ * Phone numbers, email and WhatsApp below are NEXIO's confirmed business details
+ * (supplied by the client). They can be overridden per environment with the optional
+ * NEXT_PUBLIC_* variables in `.env.example`; NEXT_PUBLIC_* values are inlined at build
+ * time, so rebuild after changing them. Address/hours/socials stay hidden until supplied.
  */
 const clean = (value: string | undefined) => {
   const v = value?.trim();
   return v ? v : null;
 };
+
+/** Confirmed by NEXIO. Display format "+91 99118 37655"-style is kept as supplied. */
+const OFFICIAL = {
+  phones: ["+91 9911837655", "+91 9711765554"],
+  email: "nexiordtech@gmail.com",
+  whatsapp: "919911837655",
+};
+
+const phoneList = (clean(process.env.NEXT_PUBLIC_CONTACT_PHONES)?.split(",").map((p) => p.trim()).filter(Boolean) ?? OFFICIAL.phones).map(
+  (display) => ({ display, tel: `tel:${display.replace(/[^\d+]/g, "")}` }),
+);
 
 export const siteConfig = {
   brand: "NEXIO",
@@ -19,18 +28,17 @@ export const siteConfig = {
   tagline: "Innovate. Educate. Elevate.",
   siteUrl: clean(process.env.NEXT_PUBLIC_SITE_URL) ?? "http://localhost:3000",
   contact: {
-    /** TODO(client): business phone, e.g. "+91 …" */
-    phone: clean(process.env.NEXT_PUBLIC_CONTACT_PHONE),
-    /** TODO(client): public enquiry email address */
-    email: clean(process.env.NEXT_PUBLIC_CONTACT_EMAIL),
-    /** TODO(client): WhatsApp number, digits only with country code, e.g. 91XXXXXXXXXX */
-    whatsapp: clean(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER)?.replace(/\D/g, "") || null,
-    /** TODO(client): registered / office address */
+    /** e.g. [{ display: "+91 9911837655", tel: "tel:+919911837655" }, …] */
+    phones: phoneList,
+    email: clean(process.env.NEXT_PUBLIC_CONTACT_EMAIL) ?? OFFICIAL.email,
+    /** Digits only with country code. */
+    whatsapp: (clean(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER) ?? OFFICIAL.whatsapp).replace(/\D/g, ""),
+    /** TODO(client): registered / office address — hidden until supplied. */
     address: clean(process.env.NEXT_PUBLIC_BUSINESS_ADDRESS),
-    /** TODO(client): business hours */
+    /** TODO(client): business hours — hidden until supplied. */
     hours: clean(process.env.NEXT_PUBLIC_BUSINESS_HOURS),
   },
-  /** TODO(client): official social profile URLs. Empty entries are not rendered. */
+  /** Official social profile URLs. Empty entries are not rendered. */
   social: [
     { label: "LinkedIn", href: clean(process.env.NEXT_PUBLIC_SOCIAL_LINKEDIN) },
     { label: "Instagram", href: clean(process.env.NEXT_PUBLIC_SOCIAL_INSTAGRAM) },
@@ -39,11 +47,16 @@ export const siteConfig = {
   ].filter((s): s is { label: string; href: string } => Boolean(s.href)),
 } as const;
 
+/** Official click-to-chat link (opens the WhatsApp app on phones). */
 export function whatsappHref(message?: string) {
-  const number = siteConfig.contact.whatsapp;
-  if (!number) return null;
   const text = message ? `?text=${encodeURIComponent(message)}` : "";
-  return `https://wa.me/${number}${text}`;
+  return `https://wa.me/${siteConfig.contact.whatsapp}${text}`;
+}
+
+/** Desktop: open WhatsApp Web straight into the chat with NEXIO's number. */
+export function whatsappWebHref(message?: string) {
+  const text = message ? `&text=${encodeURIComponent(message)}` : "";
+  return `https://web.whatsapp.com/send?phone=${siteConfig.contact.whatsapp}${text}`;
 }
 
 export const navItems = [
