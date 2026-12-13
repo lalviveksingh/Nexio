@@ -98,7 +98,8 @@ export async function sendMail(m: Message): Promise<{ provider: Provider; messag
     const body = (await res.json().catch(() => ({}))) as { id?: string; name?: string; message?: string };
     if (res.ok && body.id) return { provider: "resend", messageId: body.id };
     if (res.status === 409) throw new MailError(`Resend 409 ${body.name ?? ""}`, "in-progress");
-    throw new MailError(`Resend ${res.status} ${body.name ?? ""}`, res.status >= 500 || res.status === 429 ? "retryable" : "fatal");
+    // Resend's message explains configuration problems (e.g. unverified sender); it contains no customer data.
+    throw new MailError(`Resend ${res.status} ${body.name ?? ""}: ${(body.message ?? "").slice(0, 200)}`, res.status >= 500 || res.status === 429 ? "retryable" : "fatal");
   }
 
   const transporter = nodemailer.createTransport({
