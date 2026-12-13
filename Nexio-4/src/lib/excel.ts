@@ -1,6 +1,6 @@
 /**
  * Builds a genuine .xlsx workbook (ExcelJS) for one enquiry — entirely in memory.
- * Nothing is written to disk (Vercel's filesystem is never used).
+ * Nothing is written to disk — the workbook only exists as an in-memory Buffer.
  *
  * Dynamic by design: every submitted field is included. Known fields use their label
  * from the form schema; any other submitted keys (e.g. fields added to the schema later)

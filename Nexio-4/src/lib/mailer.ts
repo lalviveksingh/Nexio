@@ -10,7 +10,12 @@
  */
 import nodemailer from "nodemailer";
 
-const DEFAULT_TO = "nexiordtech@gmail.com";
+/**
+ * Backend notification recipient (NOT the public contact email, which lives in src/config/site.ts).
+ * Temporary default: the Resend account owner's address. When NEXIO's official inbox is ready,
+ * set NEXIO_ENQUIRY_EMAIL=nexiordtech@gmail.com on the server — no code change needed.
+ */
+const DEFAULT_TO = "lalviveksingh2@gmail.com";
 
 function env(name: string) {
   const v = process.env[name]?.trim();
@@ -53,7 +58,7 @@ export class MailError extends Error {
   constructor(
     message: string,
     /** "retryable": safe to retry with the same key; "in-progress": a request with this key is still running. */
-    public kind: "retryable" | "in-progress" | "fatal",
+    public kind: "retryable" | "in-progress" | "duplicate" | "fatal",
   ) {
     super(message);
   }
@@ -97,7 +102,10 @@ export async function sendMail(m: Message): Promise<{ provider: Provider; messag
     }
     const body = (await res.json().catch(() => ({}))) as { id?: string; name?: string; message?: string };
     if (res.ok && body.id) return { provider: "resend", messageId: body.id };
-    if (res.status === 409) throw new MailError(`Resend 409 ${body.name ?? ""}`, "in-progress");
+    // 409 concurrent_idempotent_requests: the first request with this key is still running.
+    // 409 invalid_idempotent_request: this key was already used — Resend refuses to send it again.
+    if (res.status === 409)
+      throw new MailError(`Resend 409 ${body.name ?? ""}`, body.name === "concurrent_idempotent_requests" ? "in-progress" : "duplicate");
     // Resend's message explains configuration problems (e.g. unverified sender); it contains no customer data.
     throw new MailError(`Resend ${res.status} ${body.name ?? ""}: ${(body.message ?? "").slice(0, 200)}`, res.status >= 500 || res.status === 429 ? "retryable" : "fatal");
   }

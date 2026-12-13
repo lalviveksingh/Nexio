@@ -26,7 +26,7 @@ npm run dev         # http://localhost:3000
 2. adds the landing page from `pages-landing/index.html`;
 3. publishes everything to the `gh-pages` branch.
 
-GitHub Pages only serves static files, so the demo **cannot send email**. Its enquiry form validates input, then shows the honest "email delivery is not set up yet" message. The full server build (`npm run build` + `npm start`, or a host such as Vercel) includes the working `/api/enquiry` email route.
+GitHub Pages is the current host and serves static files only, so the site **cannot send email** there. The enquiry form validates input, then honestly says it was not sent and links to phone, email and WhatsApp. When NEXIO runs Version 4 on its own server (`npm run build` + `npm start`), the `/api/enquiry` route emails each enquiry as an Excel attachment. See [`Nexio-4/README.md`](Nexio-4/README.md#hosting-current-and-future).
 
 One-time setup, if the demo URL is not live after the first workflow run: go to **Settings → Pages → Build and deployment**, set **Source = Deploy from a branch**, choose **Branch = `gh-pages`** and **Folder = `/ (root)`**, then save.
 

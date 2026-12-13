@@ -1425,3 +1425,22 @@ body.nav-open .wa-float {
 .footer-bottom {
   padding-right: 76px;
 }
+/* Direct contact links shown when online submission is unavailable (GitHub Pages). */
+.fallback-contacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 4px;
+}
+.fallback-contacts a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  font-weight: 700;
+  color: var(--brand);
+  overflow-wrap: anywhere;
+}
+.fallback-contacts .wa-icon {
+  color: #128c7e;
+}

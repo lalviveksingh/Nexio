@@ -15,8 +15,8 @@ const RESERVED = new Set(["website", "startedAt", "idempotencyKey"]);
 const MAX_EXTRA_KEYS = 25;
 
 /* -------------------------------------------- per-instance in-memory state */
-// NOTE: serverless instances do not share memory and may be recycled at any time.
-// This is a best-effort guard; the Resend Idempotency-Key header is the cross-instance guard.
+// NOTE: this memory is per server process (lost on restart, not shared between processes).
+// It is a best-effort guard; the Resend Idempotency-Key header is the cross-process guard.
 // See README → "Duplicate-submission protection".
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_PER_WINDOW = 6;
@@ -116,6 +116,8 @@ export async function POST(request: Request) {
     if (error instanceof MailError) {
       console.error(`[enquiry ${id}] email not accepted: ${error.message}`);
       if (error.kind === "in-progress") return json({ ok: false, code: "IN_PROGRESS" }, 409);
+      // Same enquiry key was already used with Resend: it was NOT sent again (no duplicate email).
+      if (error.kind === "duplicate") return json({ ok: false, code: "ALREADY_SUBMITTED", id }, 409);
       return json({ ok: false, code: "SEND_FAILED" }, 502);
     }
     console.error(`[enquiry ${id}] processing failed: ${error instanceof Error ? error.name : "error"}`);

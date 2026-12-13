@@ -63,7 +63,7 @@
 ## 4. Open items needing NEXIO input
 
 1. ~~Phones, email, WhatsApp~~: done (13 Dec 2026). Address/hours still to be supplied.
-2. Email provider credentials (Resend API key or Gmail App Password) and a NEXIO-owned Vercel project: see README → Email service setup / Deploying to Vercel.
+2. Hosting: GitHub Pages now (static, enquiry fallback). The email backend goes live when NEXIO's own server runs the app; recipient is set by `NEXIO_ENQUIRY_EMAIL` (temporary `lalviveksingh2@gmail.com`, later `nexiordtech@gmail.com`). See README → Hosting. Vercel is not used.
 3. ~~Admin field builder~~: dropped by client decision.
 4. Approved privacy and consent copy for the form, and a privacy policy page.
 5. Exact panel SKU datasheet. Confirm:

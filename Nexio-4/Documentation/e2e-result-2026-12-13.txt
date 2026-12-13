@@ -1,11 +1,11 @@
-PASS  SMTP: valid enquiry accepted (200 + reference)  — {"ok":true,"id":"NX-62992050"}
+PASS  SMTP: valid enquiry accepted (200 + reference)  — {"ok":true,"id":"NX-BABD2CDF"}
 PASS  SMTP: exactly one email delivered to sink  — 1 message(s)
-PASS  SMTP: recipient is nexiordtech@gmail.com
+PASS  SMTP: recipient is default lalviveksingh2@gmail.com
 PASS  SMTP: subject 'New Customer Enquiry — NEXIO'
 PASS  SMTP: body contains reference
 PASS  SMTP: reply-to is the customer
-PASS  SMTP: attachment is a real .xlsx (ZIP signature PK)  — 8703 bytes
-PASS  SMTP: filename NEXIO_Enquiry_<date>_<id>.xlsx  — NEXIO_Enquiry_2026-12-13_NX-62992050.xlsx
+PASS  SMTP: attachment is a real .xlsx (ZIP signature PK)  — 8702 bytes
+PASS  SMTP: filename NEXIO_Enquiry_<date>_<id>.xlsx  — NEXIO_Enquiry_2026-12-13_NX-BABD2CDF.xlsx
 PASS  XLSX: sheets Enquiry + Details
 PASS  XLSX: header row bold
 PASS  XLSX: requirements wrap
@@ -16,19 +16,19 @@ PASS  XLSX: message intact incl. newline + unicode
 PASS  XLSX: schema extras (city, room, size, qty, installation, source)
 PASS  XLSX: dynamic non-schema fields included  — {"a":"Weekdays after 3 pm","b":"North campus, South campus","c":"Currency: INR; Range: Not decided"}
 PASS  XLSX: reserved keys not leaked
-PASS  SMTP: retry with same key → same reference, no duplicate email  — {"ok":true,"id":"NX-62992050","duplicate":true}
+PASS  SMTP: retry with same key → same reference, no duplicate email  — {"ok":true,"id":"NX-BABD2CDF","duplicate":true}
 PASS  SMTP: simultaneous double submit → 1 email (other gets IN_PROGRESS/same id)  — ok=1 inProgress=1 emails=2
 PASS  SMTP: genuinely new enquiry is sent
 PASS  API: invalid data rejected 422 with field errors
 PASS  API: honeypot rejected 400
 PASS  API: missing idempotency key rejected 400
 PASS  API: oversized body rejected 413
-PASS  RESEND: valid enquiry accepted (200 + reference)  — {"ok":true,"id":"NX-DC150CA2"}
+PASS  RESEND: valid enquiry accepted (200 + reference)  — {"ok":true,"id":"NX-B3AE5166"}
 PASS  RESEND: Authorization bearer sent
 PASS  RESEND: Idempotency-Key header sent
 PASS  RESEND: to/from/subject/reply_to
 PASS  RESEND: email body wording
-PASS  RESEND: attachment base64 decodes to a valid workbook with all fields  — NEXIO_Enquiry_2026-12-13_NX-DC150CA2.xlsx
+PASS  RESEND: attachment base64 decodes to a valid workbook with all fields  — NEXIO_Enquiry_2026-12-13_NX-B3AE5166.xlsx
 PASS  RESEND: provider 500 → 502 SEND_FAILED (no false success)  — {"ok":false,"code":"SEND_FAILED"}
 PASS  RESEND: retry after failure succeeds with same reference; repeat does not re-send  — accepted records for key: 1
 

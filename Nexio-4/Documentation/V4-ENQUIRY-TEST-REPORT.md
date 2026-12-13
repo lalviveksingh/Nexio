@@ -56,16 +56,48 @@ The generated workbook (`sample-enquiry-NEXIO_Enquiry_test.xlsx`, test data only
 - Presentation next slide, spotlight, share demo (sharing), AI sample response.
 - Reset clears the board.
 
-## 5. Not verified, and why
+## 5. Real email tests with Resend (local production build, 13 Dec 2026)
+
+**Hosting context:**
+- These tests ran the server build locally (`next start`) with the real Resend key in the git-ignored `.env.local`.
+- The live site is on **GitHub Pages**, which cannot run the backend (see §6).
+- Resend account owner: `lalviveksingh2@gmail.com`. The recipient comes from `NEXIO_ENQUIRY_EMAIL`, whose temporary default is that address.
+
+**Results, by level of confirmation.** Each of the three levels was checked separately: request accepted, email delivered, email received in the inbox.
+
+| # | Test | Accepted by Resend | Received in inbox | Attachment verified |
+|---|---|---|---|---|
+| 1 | Classroom enquiry via the form (12:37 UTC) | Yes, NX-785818C3 | Yes, lalviveksingh2@gmail.com | Opened in Excel 16: 16 fields correct |
+| 2 | Product enquiry via the form, **double-clicked** Send (12:49 UTC) | Yes, NX-657161CA, one send logged | Yes, exactly one email | Opened in Excel 16: 14 fields correct (ID, IST date/time, name, company, email, phone, category, product, multi-line requirements, city, quantity, installation, source page), filter on, bold header |
+| 3 | Same enquiry key sent again **after a server restart** (memory wiped) | Refused by Resend (`409 invalid_idempotent_request`) | **No second email** (inbox holds one email for NX-7E17153D) | — |
+| 4 | Server started with an **invalid API key** | Rejected (`401`) → site returns `502 SEND_FAILED` | None | — |
+
+**Email checks.**
+- Subject "New Customer Enquiry — NEXIO".
+- The body matches the specified wording, including the reference and the IST date/time.
+- The sender is "NEXIO Website" <onboarding@resend.dev>.
+
+**Issue found and fixed by test 3.** Resend refuses a reused key with "invalid_idempotent_request", because the retry carries a new timestamp and workbook. The site had reported this as "still processing". It now reports **"This enquiry was already submitted… not sent again"** (`409 ALREADY_SUBMITTED`), with the reference.
+
+**Mock suite after the recipient change:** 33/33 pass (`e2e-result-2026-12-13.txt`). The real key was moved out of the project during the mock run, so no mock test could send real mail.
+
+**Secrets.**
+- The key exists only in `Nexio-4/.env.local` (git-ignored).
+- 0 occurrences in tracked files, in `.next/static` (browser bundles) or in the GitHub Pages `out/` export.
+- Server logs never print the key.
+
+## 6. GitHub Pages build (static)
+- The static export builds and contains no API route and no key.
+- Tested locally under `/Nexio/Nexio-4/`:
+  - client validation still blocks an empty submit;
+  - a valid submit makes **no API call** and shows **no success**;
+  - the message reads "Online enquiries are not available here yet", with direct links to `tel:+919911837655`, `tel:+919711765554`, `mailto:nexiordtech@gmail.com` and `wa.me/919911837655`;
+  - entered values stay in the form.
+- The public contact email stays `nexiordtech@gmail.com`. The temporary backend recipient is never shown on the site.
+
+## 7. Not verified
 | Item | Status |
 |---|---|
-| **Real email to `nexiordtech@gmail.com`** | **Not yet.** It needs NEXIO's Resend API key (or a Gmail App Password) set in Vercel. Only local mocks were used, so no real email has been delivered. |
-| **Vercel deployment / production URL** | **Not yet.** Deploying needs NEXIO's Vercel account (sign-in by the owner). Steps are in README → "Deploying to Vercel". |
-| Custom domain | Pending deployment and approval |
-| Real devices (iPhone Safari, Android Chrome, iPad) | Not tested; only Chromium width emulation. The WhatsApp app hand-off on a real phone should be checked after deploy. |
-| Duplicate protection across serverless instances | By design only guaranteed with Resend's Idempotency-Key; see README → "Duplicate-submission protection — limitations" |
-
-### After deployment, run this final check (5 minutes)
-1. Submit a test enquiry on the Vercel URL, with real-looking data marked "TEST".
-2. Confirm the Resend dashboard shows the email as **Delivered**, and that `nexiordtech@gmail.com` received it with the `.xlsx`. Open it in Excel.
-3. On a phone: tap both numbers (dialler opens), the email (mail app opens) and WhatsApp (app opens the NEXIO chat).
+| Delivery to `nexiordtech@gmail.com` | Not possible yet. Resend's onboarding sender only reaches the account owner. Needs a verified domain, or a Resend account owned by nexiordtech (see README → Email service setup). |
+| Email backend on a public server | Waiting for NEXIO's own server. GitHub Pages cannot run it. |
+| Real phones (iPhone Safari, Android Chrome) | Not tested; Chromium emulation only. Check the dialler and WhatsApp hand-off on a phone. |

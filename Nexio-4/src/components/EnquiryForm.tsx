@@ -8,11 +8,12 @@ import {
   type Errors, type FormField, type SubmitResponse, type Values,
 } from "@/lib/formSchema";
 import { WhatsAppLink } from "@/components/WhatsApp";
+import { siteConfig } from "@/config/site";
 
 /** True only in the static GitHub Pages demo build (see scripts/build-pages.mjs). */
 const DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE === "true";
 
-type Status = "idle" | "submitting" | "success" | "not-configured" | "error" | "unknown" | "rate-limited";
+type Status = "idle" | "submitting" | "success" | "not-configured" | "error" | "unknown" | "rate-limited" | "already";
 
 const newKey = () =>
   typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
@@ -123,6 +124,11 @@ export function EnquiryForm({
           setSubmissionId(body.id);
           setStatus("success");
           attempt.current = null;
+          return;
+        }
+        if (body.code === "ALREADY_SUBMITTED") {
+          setSubmissionId(body.id);
+          setStatus("already");
           return;
         }
         if (body.code === "IN_PROGRESS") {
@@ -333,8 +339,17 @@ export function EnquiryForm({
             <div>
               <h3>Online enquiries are not available here yet</h3>
               <p>
-                Your enquiry passed validation but was <strong>not sent</strong>, because email delivery is not active on this copy of
-                the website. Your details are still in the form — please call, email or WhatsApp NEXIO instead.
+                Your enquiry passed validation but was <strong>not sent</strong>, because online submission is not active on this copy
+                of the website. Your details are still in the form — please contact NEXIO directly:
+              </p>
+              <p className="fallback-contacts">
+                {siteConfig.contact.phones.map((ph) => (
+                  <a key={ph.tel} href={ph.tel} aria-label={`Call ${ph.display}`}>
+                    {ph.display}
+                  </a>
+                ))}
+                <a href={`mailto:${siteConfig.contact.email}`}>{siteConfig.contact.email}</a>
+                <WhatsAppLink className="fallback-wa" message={waMessage} label="WhatsApp" />
               </p>
             </div>
           </div>
@@ -359,6 +374,19 @@ export function EnquiryForm({
               <p>
                 The connection was interrupted, so we can’t tell whether it reached us. Your details are still in the form — press
                 <strong> Send enquiry</strong> again. Retrying the same enquiry will not send a duplicate.
+              </p>
+            </div>
+          </div>
+        )}
+        {status === "already" && (
+          <div className="form-status form-status-info">
+            <Info size={22} aria-hidden="true" />
+            <div>
+              <h3>This enquiry was already submitted</h3>
+              <p>
+                An earlier attempt with these same details{submissionId ? ` (reference ${submissionId})` : ""} was already handed to our
+                email service, so it was <strong>not sent again</strong> to avoid a duplicate. If you are unsure it reached us, please
+                call or WhatsApp NEXIO, or change your message to send a new enquiry.
               </p>
             </div>
           </div>

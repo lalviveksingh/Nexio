@@ -68,7 +68,7 @@ function smtpAttachment(msg) {
   const msgs = smtpMessages();
   check("SMTP: exactly one email delivered to sink", msgs.length === 1, `${msgs.length} message(s)`);
   const m = msgs[0] ?? "";
-  check("SMTP: recipient is nexiordtech@gmail.com", /^To: nexiordtech@gmail\.com/m.test(m));
+  check("SMTP: recipient is default lalviveksingh2@gmail.com", /^To: lalviveksingh2@gmail\.com/m.test(m));
   check("SMTP: subject 'New Customer Enquiry — NEXIO'", m.includes("Subject:") && (m.includes("New Customer Enquiry") || m.includes("New_Customer_Enquiry")));
   check("SMTP: body contains reference", m.includes(r.body.id));
   check("SMTP: reply-to is the customer", /^Reply-To: test\.customer@example\.com/m.test(m));
@@ -126,7 +126,7 @@ function smtpAttachment(msg) {
   const rec = lines.at(-1);
   check("RESEND: Authorization bearer sent", rec.auth_present);
   check("RESEND: Idempotency-Key header sent", rec.idempotency_key === `nexio-enquiry/${key}`);
-  check("RESEND: to/from/subject/reply_to", rec.payload.to[0] === "nexiordtech@gmail.com" && rec.payload.subject === "New Customer Enquiry — NEXIO" && rec.payload.reply_to === "test.customer@example.com" && rec.payload.from.includes("enquiries@example.test"));
+  check("RESEND: to/from/subject/reply_to", rec.payload.to[0] === "lalviveksingh2@gmail.com" && rec.payload.subject === "New Customer Enquiry — NEXIO" && rec.payload.reply_to === "test.customer@example.com" && rec.payload.from.includes("enquiries@example.test"));
   check("RESEND: email body wording", rec.payload.text.startsWith("Dear NEXIO Team,") && rec.payload.text.includes(`Enquiry Reference: ${r.body.id}`) && rec.payload.text.includes("NEXIO Website Enquiry System"));
   const att = rec.payload.attachments[0];
   const buf = Buffer.from(att.content, "base64");

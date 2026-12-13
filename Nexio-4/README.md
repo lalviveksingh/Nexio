@@ -17,7 +17,7 @@ Stack: **Next.js 15 (App Router) · React 19 · TypeScript · CSS design tokens 
 | `/interactive-flat-panels` | Hero (65/75/86″), 8 benefits, feature explorer tabs, size/configuration selector, grouped spec tables, software groups, in-the-box, CTAs |
 | `/contact` | Enquiry-type selector and schema-driven form, WhatsApp click-to-chat, contact blocks |
 | `/classroom-studio` | **Classroom Studio**: interactive website demo with sample data |
-| `/api/enquiry` | Server-side validation → Excel workbook → email to NEXIO (runs on Vercel; not on GitHub Pages) |
+| `/api/enquiry` | Server-side validation → Excel workbook → email (needs a Node.js server; **not available on GitHub Pages**) |
 
 ## Run, build, deploy
 
@@ -29,8 +29,8 @@ npm run build && npm start    # full server build (includes /api/enquiry email)
 npm run build:pages           # static export for GitHub Pages → out/ (base path /Nexio/Nexio-4)
 ```
 
-- **Production (real enquiries): Vercel**, see [Deploying to Vercel](#deploying-to-vercel).
-- **Demo copy: GitHub Pages.** `../.github/workflows/pages.yml` builds Nexio-1 to Nexio-4 as static sites on every push to `main`. Pages cannot run the API, so the form there validates and then honestly tells visitors to call, email or WhatsApp instead.
+- **Current hosting: GitHub Pages** (static) at https://lalviveksingh.github.io/Nexio/Nexio-4/. See [Hosting](#hosting-current-and-future).
+- **Future hosting: NEXIO's own server** running `npm run build && npm start`, which enables the email backend.
 
 ## Brand system
 
@@ -100,7 +100,7 @@ Address, hours and social links stay hidden until NEXIO supplies them.
 
 ```
 Browser form (schema-driven, client validation, idempotency key)
-  → POST /api/enquiry (Vercel serverless, Node.js runtime)
+  → POST /api/enquiry (Node.js server: `next start` on NEXIO's own server)
       size limit 32 KB · honeypot + minimum fill time · rate limit · key check
       server-side validation + sanitising against the same schema
       ExcelJS builds a real .xlsx in memory (Buffer; nothing written to disk)
@@ -122,7 +122,10 @@ Browser form (schema-driven, client validation, idempotency key)
 - Text is stored as text, not formulas. Control characters are stripped, and Unicode is kept.
 
 ### The email (`src/lib/mailer.ts`)
-- To `NEXIO_ENQUIRY_EMAIL` (default `nexiordtech@gmail.com`).
+- To the **backend notification recipient** `NEXIO_ENQUIRY_EMAIL`.
+  - The temporary default is `lalviveksingh2@gmail.com`, the Resend account owner.
+  - Later, set it to `nexiordtech@gmail.com`; no code change is needed.
+  - This is separate from the **public contact email** shown on the website (`nexiordtech@gmail.com`, in `src/config/site.ts`).
 - Subject **"New Customer Enquiry — NEXIO"**, with the body wording specified by NEXIO: reference and submission date/time.
 - Reply-To is set to the customer, so NEXIO can simply press Reply.
 - Provider: **Resend** if `RESEND_API_KEY` is set, otherwise **SMTP** if `SMTP_*` is set, otherwise the API returns `503` and the form says enquiries aren't available.
@@ -150,47 +153,70 @@ Browser form (schema-driven, client validation, idempotency key)
 3. **Server memory (per instance).**
    - A key that already succeeded returns the same reference without sending again.
    - A key still being processed returns `409 IN_PROGRESS`; the browser waits and asks again with the same key.
-4. **Resend `Idempotency-Key` header.** This applies across all serverless instances: Resend will not send a second email for the same key for about 24 hours.
+4. **Resend `Idempotency-Key` header.** This applies across server processes and restarts: Resend will not send a second email for the same key for about 24 hours.
 
 **Limitations (no database by design):**
 - Steps 3 and 4 protect best when using **Resend**.
-- With **SMTP**, protection relies on steps 1–3 only. Two retries that land on different serverless instances, or a retry after an instance restart, *could* send a second email.
+- With **SMTP**, protection relies on steps 1–3 only. A retry after a server restart, or one handled by a different server process, *could* send a second email.
 - If a provider accepted an email but the response was lost (network drop), a retry is deduplicated by Resend. Over SMTP it may produce a duplicate.
-- Exactly-once delivery is therefore **not guaranteed**, especially across instances and restarts. Guaranteeing it would need a shared store (such as Vercel KV), which is out of scope.
+- Exactly-once delivery is therefore **not guaranteed**, especially across processes and restarts. Guaranteeing it would need a shared store such as a database, which is out of scope by design.
 
 Tests proving this behaviour are in `Documentation/V4-ENQUIRY-TEST-REPORT.md`.
 
-## Email service setup
+## Email service setup (Resend)
 
-**Option A: Resend (recommended).**
-1. Create a Resend account **owned by NEXIO**, ideally signed up with `nexiordtech@gmail.com`.
-2. Create an API key (Sending access) and add it in Vercel as `RESEND_API_KEY`.
-3. Choose a sender address:
-   - **Quick start, no domain:** leave `NEXIO_FROM_EMAIL` empty. The site sends from `onboarding@resend.dev`, which Resend only delivers to the account owner's address. That works if the account was created with `nexiordtech@gmail.com`.
-   - **Proper set-up:** in Resend, open Domains, add the NEXIO domain and add the shown DNS records (SPF, DKIM). Then set `NEXIO_FROM_EMAIL="NEXIO Website <enquiries@yourdomain>"`.
-4. Redeploy, send a test enquiry, and confirm it in the Resend dashboard (Emails) and in the Gmail inbox.
+The current Resend account is registered to **lalviveksingh2@gmail.com**.
+- Until a domain is verified, Resend only delivers mail sent from `onboarding@resend.dev` **to the account owner's own address**.
+- That is why the temporary recipient is `lalviveksingh2@gmail.com`.
 
-**Option B: Gmail SMTP.**
-1. In the `nexiordtech@gmail.com` Google account, turn on 2-Step Verification, then create an **App Password**.
-2. Set these variables in Vercel:
-   - `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=465`, `SMTP_SECURE=true`
-   - `SMTP_USER=nexiordtech@gmail.com`, `SMTP_PASS=<app password>`
-   - Leave `RESEND_API_KEY` empty.
+1. In Resend, open **API Keys** and create a key with **Sending access**.
+   - Put it **only** in the server's environment as `RESEND_API_KEY`.
+   - For local tests, put it in `Nexio-4/.env.local`, which git ignores.
+   - Never put it in code, in a `NEXT_PUBLIC_` variable, in GitHub or in documentation.
+2. Leave `NEXIO_FROM_EMAIL` empty while using the onboarding sender.
+3. **To deliver to `nexiordtech@gmail.com`, choose one:**
+   - **(a) Verify a NEXIO domain** in Resend (**Domains → Add**, then add the SPF/DKIM DNS records). Then set `NEXIO_FROM_EMAIL="NEXIO Website <enquiries@your-domain>"` and `NEXIO_ENQUIRY_EMAIL=nexiordtech@gmail.com`.
+   - **(b) Use a Resend account owned by `nexiordtech@gmail.com`**, with its own key, and set `NEXIO_ENQUIRY_EMAIL=nexiordtech@gmail.com`.
+4. Restart the server after changing environment variables.
 
-Never put keys in code or in any `NEXT_PUBLIC_` variable. `.env.example` lists every variable.
+SMTP (for example a Gmail App Password) is still supported as an alternative when `RESEND_API_KEY` is empty (see `.env.example`).
 
-## Deploying to Vercel
+## Hosting: current and future
 
-The Vercel project should be owned by NEXIO's own Vercel account.
+### Current: GitHub Pages (static)
+- **URL:** https://lalviveksingh.github.io/Nexio/Nexio-4/
+- **Deploy:** automatic. `../.github/workflows/pages.yml` runs `npm run build:pages` on every push to `main` and publishes to the `gh-pages` branch.
+- **What works:** GitHub Pages serves static files only. All pages, product interactions, the Classroom Studio, phone/email links and WhatsApp work fully.
+- **What can't work there:** `/api/enquiry`, the Excel generation and Resend sending all need a server, so they cannot run on Pages. The static build removes the API route and enables `NEXT_PUBLIC_DEMO_MODE`.
+- **Form behaviour on Pages:** the form still validates, then honestly says the enquiry was **not sent**. It keeps the customer's entries and shows direct links to both phone numbers, the email address and WhatsApp.
+- No secret is ever part of the Pages build: the API key is read only by server code, which is not built for Pages.
 
-1. Go to vercel.com, choose **Add New → Project**, import the GitHub repo `lalviveksingh/Nexio` (or a NEXIO-owned fork).
-2. Set **Root Directory** to **`Nexio-4`**. The framework is detected as Next.js; leave the build command `next build` and the output as default.
-3. Under **Environment Variables**, add the email variables (Option A or B above), plus `NEXIO_ENQUIRY_EMAIL=nexiordtech@gmail.com` and `NEXT_PUBLIC_SITE_URL=https://<project>.vercel.app`.
-4. Deploy. `vercel.json` pins the functions to `bom1` (Mumbai) for lower latency in India.
-5. Test on the `*.vercel.app` URL:
-   - submit an enquiry and check that the email and `.xlsx` arrive;
-   - call and email links;
-   - WhatsApp on a phone and on a desktop.
-6. Connect the NEXIO domain (after approval): **Settings → Domains**, add the domain and set the DNS records Vercel shows. Then update `NEXT_PUBLIC_SITE_URL` and redeploy.
+### Future: NEXIO's own server
+The same Version 4 app runs on any server with **Node.js 20+**, and then online enquiries work end to end.
 
-Version 2 and the GitHub Pages demos are unaffected; they're built from their own folders.
+```bash
+cd Nexio-4
+npm ci
+npm run build
+npm start -- -p 3000      # run behind Nginx/IIS/Apache with HTTPS, or under a process manager (e.g. PM2)
+```
+
+Set these as server environment variables (or in a `.env.local` file on the server, never committed):
+
+| Variable | Value |
+|---|---|
+| `RESEND_API_KEY` | Resend key (secret) |
+| `NEXIO_ENQUIRY_EMAIL` | `lalviveksingh2@gmail.com` now; change to `nexiordtech@gmail.com` later |
+| `NEXIO_FROM_EMAIL` | Empty for the onboarding sender, or a verified-domain sender later |
+| `NEXT_PUBLIC_SITE_URL` | The server's public URL (rebuild after changing) |
+
+Workflow on the server:
+1. A customer submits the form.
+2. `/api/enquiry` validates it against the schema.
+3. ExcelJS builds the `.xlsx` in memory.
+4. Resend emails it to `NEXIO_ENQUIRY_EMAIL`.
+5. The customer sees the accurate status.
+
+Changing the recipient needs no code, form or Excel changes: update the variable and restart.
+
+**Optional:** to make the GitHub Pages form submit to the server instead of showing the fallback, the Pages build would need the server's API URL and CORS. That isn't configured; ask when the server exists.
