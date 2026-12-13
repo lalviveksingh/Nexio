@@ -37,7 +37,7 @@ export default function ContactPage() {
           <Reveal className="form-module">
             <div className="frame-bar">
               <span>Enquiry form</span>
-              <span>Server-side delivery</span>
+              <span>Tell us what you need</span>
             </div>
             <div className="form-module-body">
               <EnquiryForm source="contact" showWhatsApp={false} />
