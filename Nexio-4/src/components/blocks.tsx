@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { ArrowRight, Info, MonitorPlay } from "lucide-react";
 import { specGroups } from "@/data/content";
 import { ProductArt } from "@/components/ProductArt";
@@ -90,6 +91,7 @@ export function ArtCard({
   cta = "Explore",
   photo,
   position,
+  focus,
 }: {
   title: string;
   text: string;
@@ -98,12 +100,19 @@ export function ArtCard({
   cta?: string;
   photo?: SitePhoto;
   position?: string;
+  /** [x, y, zoom]: centre the product in the frame (see .site-photo.framed) */
+  focus?: readonly [number, number, number];
 }) {
   return (
     <Link href={href} className="art-card">
       {photo ? (
         <div className="product-art product-photo">
-          <ResponsivePhoto photo={photo} position={position} sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 600px" />
+          <ResponsivePhoto
+            photo={photo}
+            position={position}
+            className={focus ? "framed" : ""}
+            style={focus ? ({ "--fx": focus[0], "--fy": focus[1], "--zoom": focus[2] } as CSSProperties) : undefined}
+          />
         </div>
       ) : (
         <ProductArt kind={art} />

@@ -1459,16 +1459,15 @@ body.nav-open .wa-float {
   display: block;
   background: var(--surface-2);
 }
-.art-card .product-photo .site-photo,
-.rail-item .product-photo .site-photo {
-  transition: transform 0.6s var(--ease);
+.art-card .product-photo .site-photo {
+  transition: scale 0.6s var(--ease);
 }
 .art-card:hover .product-photo .site-photo {
-  transform: scale(1.03);
+  scale: 1.03;
 }
 @media (prefers-reduced-motion: reduce) {
   .art-card:hover .product-photo .site-photo {
-    transform: none;
+    scale: none;
   }
 }
 
@@ -1540,4 +1539,62 @@ body.nav-open .wa-float {
 }
 .site-footer .footer-muted {
   font-size: 0.8rem;
+}
+
+/* ---------- Hero rail: product centred in each thumbnail (Dec 2026 correction) ----------
+   The supplied photos are wider scenes with the product right of centre. The image keeps its own
+   4:3 ratio, is scaled by --zoom and shifted so the product centre (--fx, --fy) lands in the middle
+   of the 16:10 frame. No cropping of the source file; framing is CSS only. */
+.product-photo .site-photo.framed {
+  inset: auto;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--zoom, 1) * 100%);
+  max-width: none;
+  height: auto;
+  aspect-ratio: 1448 / 1086;
+  object-fit: fill;
+  transform: translate(calc(var(--fx, 0.5) * -100%), calc(var(--fy, 0.5) * -100%));
+}
+
+/* ---------- Footer: compact navigation and contact lists (Dec 2026 correction) ---------- */
+.site-footer .footer-col ul {
+  gap: 0;
+  font-size: 0.86rem;
+  line-height: 1.4;
+}
+.site-footer .footer-col li {
+  line-height: 1.4;
+}
+.site-footer .footer-col a {
+  padding: 2px 0;
+  font-size: 0.86rem;
+  line-height: 1.4;
+}
+.site-footer .footer-heading {
+  margin-bottom: 10px;
+}
+.site-footer .footer-wa {
+  min-height: 0;
+  gap: 6px;
+}
+.site-footer .footer-top {
+  align-items: start;
+}
+/* 768–899px: brand on its own row, then the three link columns side by side (no wrapped names). */
+@media (min-width: 768px) and (max-width: 899px) {
+  .site-footer .footer-top {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .site-footer .footer-brand {
+    grid-column: 1 / -1;
+  }
+}
+/* Rail cards share one height even when a label wraps on small screens. */
+.product-rail li {
+  display: flex;
+}
+.product-rail .rail-item {
+  flex: 1;
+  align-content: start;
 }

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { concept } from "@/config/concept";
 import { classroomHighlights, environments, photos, pillars, portfolioPreview, sitePhotos, whyNexio } from "@/data/content";
@@ -44,14 +45,20 @@ export default function HomePage() {
             <Reveal delay={0.7} className="product-rail" y={12}>
               <ul aria-label="Featured products">
                 {[
-                  { kind: "ifpd" as const, label: "Interactive panels", href: "/interactive-flat-panels", position: "50% 40%" },
-                  { kind: "aio" as const, label: "Desktop & AIO PCs", href: "/products-services#computers-peripherals", position: "50% 50%" },
-                  { kind: "ledtv" as const, label: "LED displays", href: "/products-services#led-display", position: "64% 45%" },
+                  // focus = centre of the product within the photo (fractions) and zoom, so each product sits centred
+                  { kind: "ifpd" as const, label: "Interactive panels", href: "/interactive-flat-panels", focus: [0.57, 0.42, 1.2] },
+                  { kind: "aio" as const, label: "Desktop & AIO PCs", href: "/products-services#computers-peripherals", focus: [0.52, 0.5, 1.05] },
+                  { kind: "ledtv" as const, label: "LED displays", href: "/products-services#led-display", focus: [0.6, 0.43, 1.25] },
                 ].map((p) => (
                   <li key={p.kind}>
                     <Link href={p.href} className="rail-item">
                       <span className="product-art product-photo">
-                        <ResponsivePhoto photo={sitePhotos[p.kind]} position={p.position} sizes="160px" decorative />
+                        <ResponsivePhoto
+                          photo={sitePhotos[p.kind]}
+                          className="framed"
+                          style={{ "--fx": p.focus[0], "--fy": p.focus[1], "--zoom": p.focus[2] } as CSSProperties}
+                          decorative
+                        />
                       </span>
                       <span>{p.label}</span>
                     </Link>
@@ -92,7 +99,7 @@ export default function HomePage() {
         <div className="container split-v4">
           <MaskReveal direction="left" className="split-v4-media">
             <div className="photo photo-native" style={{ aspectRatio: `${sitePhotos.smartClassroom.width} / ${sitePhotos.smartClassroom.height}` }}>
-              <ResponsivePhoto photo={sitePhotos.smartClassroom} sizes="(max-width: 1023px) 100vw, 50vw" />
+              <ResponsivePhoto photo={sitePhotos.smartClassroom} />
             </div>
           </MaskReveal>
           <div className="split-v4-copy">
@@ -136,7 +143,7 @@ export default function HomePage() {
           <RevealGroup className="art-grid">
             {portfolioPreview.map((p) => (
               <RevealItem key={p.id}>
-                <ArtCard title={p.title} text={p.text} art={p.art} href={p.href} photo={p.photo && sitePhotos[p.photo]} position={p.position} />
+                <ArtCard title={p.title} text={p.text} art={p.art} href={p.href} photo={p.photo && sitePhotos[p.photo]} position={p.position} focus={p.focus} />
               </RevealItem>
             ))}
           </RevealGroup>

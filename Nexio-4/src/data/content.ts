@@ -57,47 +57,47 @@ export const photos = {
 } satisfies Record<string, Photo>;
 
 /**
- * Business-supplied photography (public/images/photos). Each photo ships as two WebP widths,
- * `<name>-<w>.webp`, served through <ResponsivePhoto> with srcset. Original PNGs are kept in
- * Documentation/source-assets/photos. `width`/`height` are the native proportions.
+ * Business-supplied photography, used exactly as supplied (no resizing or recompression).
+ * Files live in public/images/photos under their original names; CSS handles all sizing/cropping.
  */
-export type SitePhoto = { name: string; widths: readonly [number, number]; width: number; height: number; alt: string };
+export type SitePhoto = { file: string; width: number; height: number; alt: string };
 
 export const sitePhotos = {
   smartClassroom: {
-    name: "smart-classroom",
-    widths: [960, 1600],
+    file: "Interactive Heart Anatomy Lesson.jpg",
     width: 1672,
     height: 941,
     alt: "A teacher pointing to an anatomical heart diagram on a wall-mounted interactive flat panel while her students watch from their desks",
   },
   ifpd: {
-    name: "interactive-flat-panel",
-    widths: [640, 1200],
+    file: "Interactive Classroom Display_ Volume Lesson.jpg",
     width: 1448,
     height: 1086,
     alt: "A wall-mounted interactive flat panel in a classroom showing a volume lesson with a 3D box diagram and on-screen tools",
   },
   desktop: {
-    name: "desktop-pc-workstation",
-    widths: [640, 1200],
+    file: "Modern Office Desktop with Vibrant Monitor.jpg",
     width: 1448,
     height: 1086,
     alt: "A desktop PC set-up on an office desk: monitor, separate tower, keyboard and mouse",
   },
   aio: {
-    name: "all-in-one-pc",
-    widths: [640, 1200],
+    file: "Modern All-in-One Office Workspace.jpg",
     width: 1448,
     height: 1086,
     alt: "An all-in-one PC with a built-in camera, keyboard and mouse on an office desk",
   },
   ledtv: {
-    name: "led-large-format-displays",
-    widths: [640, 1200],
+    file: "Modern Conference Room with Mountain View.jpg",
     width: 1448,
     height: 1086,
     alt: "A large-format LED display showing a mountain landscape on the wall of a corporate conference room",
+  },
+  peripherals: {
+    file: "Modern Black Tech Desk Setup.jpg",
+    width: 1448,
+    height: 1086,
+    alt: "IT peripherals on a desk: keyboard, mouse, headset with microphone, webcam, mini PC and a USB hub",
   },
 } as const satisfies Record<string, SitePhoto>;
 export type SitePhotoKey = keyof typeof sitePhotos;
@@ -303,12 +303,12 @@ export const productFamilies: ProductFamily[] = [
 export const configNote = "Configuration varies by model — request a specification sheet.";
 
 /** Home "product portfolio preview" — five cards. */
-export const portfolioPreview: { id: string; title: string; text: string; art: ArtKind; href: string; photo?: SitePhotoKey; position?: string }[] = [
+export const portfolioPreview: { id: string; title: string; text: string; art: ArtKind; href: string; photo?: SitePhotoKey; position?: string; focus?: readonly [number, number, number] }[] = [
   { id: "ifpd", title: "Interactive Flat Panel Displays", text: "4K touch displays for teaching and collaboration.", art: "ifpd", href: "/interactive-flat-panels", photo: "ifpd", position: "50% 22%" },
   { id: "desktops", title: "Desktop PCs & Workstations", text: "Dependable computing for offices, labs and technical work.", art: "desktop", href: "/products-services#computers-peripherals", photo: "desktop", position: "50% 55%" },
   { id: "aio", title: "All-in-One PCs", text: "Integrated, space-saving PCs for education and office use.", art: "aio", href: "/products-services#computers-peripherals", photo: "aio", position: "50% 55%" },
-  { id: "led", title: "LED TVs & Large-Format Displays", text: "Clear, energy-efficient displays for every kind of space.", art: "ledtv", href: "/products-services#led-display", photo: "ledtv", position: "62% 45%" },
-  { id: "peripherals", title: "Computing & IT Peripherals", text: "Laptops, tablets, servers, thin clients and accessories.", art: "peripherals", href: "/products-services#computers-peripherals" },
+  { id: "led", title: "LED TVs & Large-Format Displays", text: "Clear, energy-efficient displays for every kind of space.", art: "ledtv", href: "/products-services#led-display", photo: "ledtv", focus: [0.6, 0.45, 1.25] },
+  { id: "peripherals", title: "Computing & IT Peripherals", text: "Laptops, tablets, servers, thin clients and accessories.", art: "peripherals", href: "/products-services#computers-peripherals", photo: "peripherals", position: "50% 50%" },
 ];
 
 /* ------------------------------------------------------------------ services */

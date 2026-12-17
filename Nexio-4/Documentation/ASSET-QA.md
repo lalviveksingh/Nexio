@@ -45,18 +45,21 @@ Replace all photography with approved real NEXIO imagery: installations, product
 
 ## Business-supplied photography (December 2026 feedback)
 
-Originals (PNG, unchanged names) are kept in `Documentation/source-assets/photos/`. The site serves
-optimised WebP copies from `public/images/photos/` in two widths each, via `<ResponsivePhoto>` (srcset):
+The approved JPGs from `Nexio img.zip` are served **exactly as supplied** (same names, same bytes —
+no resizing, recompression or conversion) from `public/images/photos/`. All sizing and framing is CSS.
 
-| Source file | Web name | Widths | Used on the homepage |
-|---|---|---|---|
-| Interactive Heart Anatomy Lesson.png (1672×941) | `smart-classroom` | 960, 1600 | "Smart classrooms. Smarter learning." (shown uncropped at its native 16:9) |
-| Interactive Classroom Display_ Volume Lesson.png (1448×1086) | `interactive-flat-panel` | 640, 1200 | Hero rail "Interactive panels"; portfolio card 1 |
-| Modern Office Desktop with Vibrant Monitor.png | `desktop-pc-workstation` | 640, 1200 | Portfolio card 2 |
-| Modern All-in-One Office Workspace.png | `all-in-one-pc` | 640, 1200 | Hero rail "Desktop & AIO PCs"; portfolio card 3 |
-| Modern Conference Room with Mountain View.png | `led-large-format-displays` | 640, 1200 | Hero rail "LED displays"; portfolio card 4 |
+| Supplied file (1448×1086 unless noted) | Used on the homepage |
+|---|---|
+| Interactive Heart Anatomy Lesson.jpg (1672×941) | "Smart classrooms. Smarter learning." (uncropped, native 16:9) |
+| Interactive Classroom Display_ Volume Lesson.jpg | Hero rail "Interactive panels"; portfolio card 1 |
+| Modern Office Desktop with Vibrant Monitor.jpg | Portfolio card 2 (Desktop PCs & Workstations) |
+| Modern All-in-One Office Workspace.jpg | Hero rail "Desktop & AIO PCs"; portfolio card 3 |
+| Modern Conference Room with Mountain View.jpg | Hero rail "LED displays"; portfolio card 4 |
+| Modern Black Tech Desk Setup.jpg | Portfolio card 5 (Computing & IT Peripherals) |
 
-The hero rail and the cards share the 640 px files, so each photo is downloaded once per size.
-No photo was supplied for **Computing & IT Peripherals**; that card keeps its existing illustration
-until one is provided (add `computing-it-peripherals-640/1200.webp` and a `sitePhotos` entry).
-The main hero photo (`classroom-hero.jpg`) was kept as it was.
+**Centring.** In these photos the product sits right of centre. Images marked `.framed` keep their
+4:3 ratio and are scaled/shifted by `--zoom`, `--fx`, `--fy` (product centre as a fraction of the
+photo) so the product lands in the middle of the frame; values live in `src/app/page.tsx` (hero
+rail) and `portfolioPreview` in `src/data/content.ts` (LED card). Other cards use `object-position`.
+
+The earlier PNG versions in `Documentation/source-assets/photos/` are kept for reference only.

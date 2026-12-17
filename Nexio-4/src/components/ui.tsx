@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { Photo, SitePhoto } from "@/data/content";
 
 type ButtonProps = {
@@ -87,40 +87,36 @@ export function Photo({
 const PHOTO_DIR = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/images/photos`;
 
 /**
- * Business-supplied photo as a plain responsive <img> (srcset of two WebP widths), so the
- * static GitHub Pages export still serves a right-sized file. It fills its positioned parent
- * with object-fit: cover; `position` keeps the subject in frame. Pass `decorative` when a
- * visible label next to it already says what it shows.
+ * Business-supplied photo, served as the original file. It fills its positioned parent with
+ * object-fit: cover; `position` keeps the subject in frame. Pass `decorative` when a visible
+ * label next to it already says what it shows. Extra classes/styles allow per-use framing.
  */
 export function ResponsivePhoto({
   photo,
-  sizes,
   position,
   priority,
   decorative,
   className = "",
+  style,
 }: {
   photo: SitePhoto;
-  sizes: string;
   position?: string;
   priority?: boolean;
   decorative?: boolean;
   className?: string;
+  style?: CSSProperties;
 }) {
-  const url = (w: number) => `${PHOTO_DIR}/${photo.name}-${w}.webp`;
   return (
-    // eslint-disable-next-line @next/next/no-img-element -- static export: next/image cannot emit srcset here
+    // eslint-disable-next-line @next/next/no-img-element -- original files served as-is on the static export
     <img
       className={`site-photo ${className}`.trim()}
-      src={url(photo.widths[1])}
-      srcSet={photo.widths.map((w) => `${url(w)} ${w}w`).join(", ")}
-      sizes={sizes}
+      src={`${PHOTO_DIR}/${encodeURIComponent(photo.file)}`}
       width={photo.width}
       height={photo.height}
       alt={decorative ? "" : photo.alt}
       loading={priority ? "eager" : "lazy"}
       decoding="async"
-      style={position ? { objectPosition: position } : undefined}
+      style={{ ...(position ? { objectPosition: position } : {}), ...style }}
     />
   );
 }
