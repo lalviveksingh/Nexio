@@ -7,7 +7,7 @@ export const concept = {
   hero: {
     title: "Connected technology.\nSmarter learning.",
     support:
-      "Technology products, integrated solutions and interactive classroom experiences for organisations ready to move forward.",
+      "Next generation products, integrated solutions and interactive classroom experiences for Institutions and organisations ready to move forward.",
     primary: { label: "Explore Solutions", href: "/products-services" },
     secondary: { label: "Explore the Classroom Studio", href: "/classroom-studio" },
   },
