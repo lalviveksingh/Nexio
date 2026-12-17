@@ -1274,9 +1274,9 @@
 .footer-top {
   gap: 36px;
 }
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .footer-top {
-    grid-template-columns: 1.5fr 1fr 1.2fr 1.1fr !important;
+    grid-template-columns: 1.35fr 0.9fr 1.1fr 0.9fr !important;
   }
 }
 .footer-line {
@@ -1504,43 +1504,6 @@ body.nav-open .wa-float {
   }
 }
 
-/* ---------- Footer: slightly smaller type, tighter rhythm ---------- */
-.site-footer {
-  padding-top: clamp(44px, 6vw, 72px);
-  font-size: 0.92rem;
-  line-height: 1.5;
-}
-.site-footer .footer-top {
-  gap: 28px 32px;
-  padding-bottom: 40px;
-}
-.site-footer .footer-line {
-  margin-top: 14px;
-  font-size: 0.9rem;
-  line-height: 1.55;
-}
-.site-footer .footer-heading {
-  margin-bottom: 8px;
-  line-height: 1.4;
-}
-.site-footer .footer-col ul {
-  gap: 0;
-}
-.site-footer .footer-col a {
-  padding: 3px 0;
-  line-height: 1.45;
-}
-.site-footer .footer-wa {
-  min-height: 28px;
-}
-.site-footer .footer-bottom {
-  padding-block: 18px 24px;
-  font-size: 0.8rem;
-}
-.site-footer .footer-muted {
-  font-size: 0.8rem;
-}
-
 /* ---------- Hero rail: product centred in each thumbnail (Dec 2026 correction) ----------
    The supplied photos are wider scenes with the product right of centre. The image keeps its own
    4:3 ratio, is scaled by --zoom and shifted so the product centre (--fx, --fy) lands in the middle
@@ -1557,39 +1520,6 @@ body.nav-open .wa-float {
   transform: translate(calc(var(--fx, 0.5) * -100%), calc(var(--fy, 0.5) * -100%));
 }
 
-/* ---------- Footer: compact navigation and contact lists (Dec 2026 correction) ---------- */
-.site-footer .footer-col ul {
-  gap: 0;
-  font-size: 0.86rem;
-  line-height: 1.4;
-}
-.site-footer .footer-col li {
-  line-height: 1.4;
-}
-.site-footer .footer-col a {
-  padding: 2px 0;
-  font-size: 0.86rem;
-  line-height: 1.4;
-}
-.site-footer .footer-heading {
-  margin-bottom: 10px;
-}
-.site-footer .footer-wa {
-  min-height: 0;
-  gap: 6px;
-}
-.site-footer .footer-top {
-  align-items: start;
-}
-/* 768–899px: brand on its own row, then the three link columns side by side (no wrapped names). */
-@media (min-width: 768px) and (max-width: 899px) {
-  .site-footer .footer-top {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .site-footer .footer-brand {
-    grid-column: 1 / -1;
-  }
-}
 /* Rail cards share one height even when a label wraps on small screens. */
 .product-rail li {
   display: flex;
@@ -1597,4 +1527,95 @@ body.nav-open .wa-float {
 .product-rail .rail-item {
   flex: 1;
   align-content: start;
+}
+
+/* ---------- Footer layout & rhythm (Dec 2026 business feedback) ----------
+   Type size is approved (links 0.86rem) — spacing comes from the grid and list gaps. */
+.site-footer {
+  padding-top: clamp(44px, 6vw, 72px);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+.site-footer .footer-top {
+  align-items: start;
+  gap: 36px clamp(32px, 4vw, 64px);
+  padding-bottom: 44px;
+}
+.site-footer .footer-line {
+  margin-top: 14px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+.site-footer .footer-heading {
+  margin-bottom: 16px;
+  line-height: 1.4;
+}
+.site-footer .footer-col ul {
+  display: grid;
+  gap: 8px;
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+.site-footer .footer-col:last-child ul {
+  gap: 11px; /* contact rows: a little more air, easy to tap */
+}
+.site-footer .footer-col a {
+  display: inline-block;
+  padding: 2px 0;
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+.site-footer .footer-wa {
+  min-height: 0;
+  gap: 8px;
+}
+.site-footer .footer-bottom {
+  padding-block: 18px 24px;
+  font-size: 0.8rem;
+}
+.site-footer .footer-muted {
+  font-size: 0.8rem;
+}
+/* 768–1099px: brand on its own row, then the three link columns side by side. */
+@media (min-width: 768px) and (max-width: 1099px) {
+  .site-footer .footer-top {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .site-footer .footer-brand {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------- Smart Classroom: desktop balance (Dec 2026 business feedback) ----------
+   Mobile/tablet keep the full 16:9 photo stacked above the text. From 1024px the frame is 3:2
+   (taller than 16:9; subject kept in view with object-position) and the photo starts level with
+   the heading instead of floating mid-section. Column widths stay equal so the text column — and
+   therefore the section height — is unchanged. */
+.split-classroom .photo {
+  aspect-ratio: 1672 / 941;
+}
+@media (min-width: 1024px) {
+  .split-v4.split-classroom {
+    column-gap: 48px;
+    align-items: start;
+  }
+  .split-classroom .split-v4-media {
+    margin-top: 61px; /* level with the section heading (h2), below the NX/02 label */
+  }
+  .split-classroom .photo {
+    aspect-ratio: 3 / 2;
+    max-height: 480px;
+  }
+  .split-classroom .photo .site-photo {
+    object-position: 58% 50%;
+  }
+}
+
+/* ---------- Hero category cards: centred under the hero photo on desktop ---------- */
+@media (min-width: 1024px) {
+  .product-rail {
+    left: 0;
+    right: 0;
+    margin-inline: auto;
+  }
 }

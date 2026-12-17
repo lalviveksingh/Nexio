@@ -96,9 +96,9 @@ export default function HomePage() {
 
       {/* 4 — Featured smart classroom */}
       <section className="section bg-alt" aria-labelledby="classroom-title">
-        <div className="container split-v4">
+        <div className="container split-v4 split-classroom">
           <MaskReveal direction="left" className="split-v4-media">
-            <div className="photo photo-native" style={{ aspectRatio: `${sitePhotos.smartClassroom.width} / ${sitePhotos.smartClassroom.height}` }}>
+            <div className="photo">
               <ResponsivePhoto photo={sitePhotos.smartClassroom} />
             </div>
           </MaskReveal>
