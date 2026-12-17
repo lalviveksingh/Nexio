@@ -42,3 +42,21 @@ Reviewed as secondary direction only. They are **not used** on the site, because
 
 ## Before launch
 Replace all photography with approved real NEXIO imagery: installations, products and team. Keep the `alt` text accurate to the new images.
+
+## Business-supplied photography (December 2026 feedback)
+
+Originals (PNG, unchanged names) are kept in `Documentation/source-assets/photos/`. The site serves
+optimised WebP copies from `public/images/photos/` in two widths each, via `<ResponsivePhoto>` (srcset):
+
+| Source file | Web name | Widths | Used on the homepage |
+|---|---|---|---|
+| Interactive Heart Anatomy Lesson.png (1672×941) | `smart-classroom` | 960, 1600 | "Smart classrooms. Smarter learning." (shown uncropped at its native 16:9) |
+| Interactive Classroom Display_ Volume Lesson.png (1448×1086) | `interactive-flat-panel` | 640, 1200 | Hero rail "Interactive panels"; portfolio card 1 |
+| Modern Office Desktop with Vibrant Monitor.png | `desktop-pc-workstation` | 640, 1200 | Portfolio card 2 |
+| Modern All-in-One Office Workspace.png | `all-in-one-pc` | 640, 1200 | Hero rail "Desktop & AIO PCs"; portfolio card 3 |
+| Modern Conference Room with Mountain View.png | `led-large-format-displays` | 640, 1200 | Hero rail "LED displays"; portfolio card 4 |
+
+The hero rail and the cards share the 640 px files, so each photo is downloaded once per size.
+No photo was supplied for **Computing & IT Peripherals**; that card keeps its existing illustration
+until one is provided (add `computing-it-peripherals-640/1200.webp` and a `sitePhotos` entry).
+The main hero photo (`classroom-hero.jpg`) was kept as it was.

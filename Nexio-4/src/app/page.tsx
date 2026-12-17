@@ -1,10 +1,9 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { concept } from "@/config/concept";
-import { classroomHighlights, environments, photos, pillars, portfolioPreview, whyNexio } from "@/data/content";
-import { ButtonLink, Photo } from "@/components/ui";
+import { classroomHighlights, environments, photos, pillars, portfolioPreview, sitePhotos, whyNexio } from "@/data/content";
+import { ButtonLink, Photo, ResponsivePhoto } from "@/components/ui";
 import { Icon } from "@/components/Icon";
-import { ProductArt } from "@/components/ProductArt";
 import { ArtCard } from "@/components/blocks";
 import { MaskReveal, Reveal, RevealGroup, RevealItem, WordReveal } from "@/components/Motion";
 import { SysHead } from "@/components/sys";
@@ -29,7 +28,7 @@ export default function HomePage() {
             <Reveal delay={0.4}>
               <p className="lead">{hero.support}</p>
             </Reveal>
-            <Reveal delay={0.5} className="btn-row">
+            <Reveal delay={0.5} className="btn-row hero-cta">
               <ButtonLink href={hero.primary.href} size="lg">
                 {hero.primary.label}
               </ButtonLink>
@@ -45,13 +44,15 @@ export default function HomePage() {
             <Reveal delay={0.7} className="product-rail" y={12}>
               <ul aria-label="Featured products">
                 {[
-                  { kind: "ifpd" as const, label: "Interactive panels", href: "/interactive-flat-panels" },
-                  { kind: "aio" as const, label: "Desktop & AIO PCs", href: "/products-services#computers-peripherals" },
-                  { kind: "ledtv" as const, label: "LED displays", href: "/products-services#led-display" },
+                  { kind: "ifpd" as const, label: "Interactive panels", href: "/interactive-flat-panels", position: "50% 40%" },
+                  { kind: "aio" as const, label: "Desktop & AIO PCs", href: "/products-services#computers-peripherals", position: "50% 50%" },
+                  { kind: "ledtv" as const, label: "LED displays", href: "/products-services#led-display", position: "64% 45%" },
                 ].map((p) => (
                   <li key={p.kind}>
                     <Link href={p.href} className="rail-item">
-                      <ProductArt kind={p.kind} />
+                      <span className="product-art product-photo">
+                        <ResponsivePhoto photo={sitePhotos[p.kind]} position={p.position} sizes="160px" decorative />
+                      </span>
                       <span>{p.label}</span>
                     </Link>
                   </li>
@@ -90,7 +91,9 @@ export default function HomePage() {
       <section className="section bg-alt" aria-labelledby="classroom-title">
         <div className="container split-v4">
           <MaskReveal direction="left" className="split-v4-media">
-            <Photo photo={photos.teacherLesson} sizes="(max-width: 1023px) 100vw, 50vw" position="45% 40%" />
+            <div className="photo photo-native" style={{ aspectRatio: `${sitePhotos.smartClassroom.width} / ${sitePhotos.smartClassroom.height}` }}>
+              <ResponsivePhoto photo={sitePhotos.smartClassroom} sizes="(max-width: 1023px) 100vw, 50vw" />
+            </div>
           </MaskReveal>
           <div className="split-v4-copy">
             <SysHead code="NX/02" label="Smart classroom" id="classroom-title" title="Smart classrooms. Smarter learning." />
@@ -133,7 +136,7 @@ export default function HomePage() {
           <RevealGroup className="art-grid">
             {portfolioPreview.map((p) => (
               <RevealItem key={p.id}>
-                <ArtCard title={p.title} text={p.text} art={p.art} href={p.href} />
+                <ArtCard title={p.title} text={p.text} art={p.art} href={p.href} photo={p.photo && sitePhotos[p.photo]} position={p.position} />
               </RevealItem>
             ))}
           </RevealGroup>

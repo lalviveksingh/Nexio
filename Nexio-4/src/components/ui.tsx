@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import type { ReactNode } from "react";
-import type { Photo } from "@/data/content";
+import type { Photo, SitePhoto } from "@/data/content";
 
 type ButtonProps = {
   href: string;
@@ -81,5 +81,46 @@ export function Photo({
         style={{ objectFit: "cover", objectPosition: position ?? "center" }}
       />
     </div>
+  );
+}
+
+const PHOTO_DIR = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/images/photos`;
+
+/**
+ * Business-supplied photo as a plain responsive <img> (srcset of two WebP widths), so the
+ * static GitHub Pages export still serves a right-sized file. It fills its positioned parent
+ * with object-fit: cover; `position` keeps the subject in frame. Pass `decorative` when a
+ * visible label next to it already says what it shows.
+ */
+export function ResponsivePhoto({
+  photo,
+  sizes,
+  position,
+  priority,
+  decorative,
+  className = "",
+}: {
+  photo: SitePhoto;
+  sizes: string;
+  position?: string;
+  priority?: boolean;
+  decorative?: boolean;
+  className?: string;
+}) {
+  const url = (w: number) => `${PHOTO_DIR}/${photo.name}-${w}.webp`;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- static export: next/image cannot emit srcset here
+    <img
+      className={`site-photo ${className}`.trim()}
+      src={url(photo.widths[1])}
+      srcSet={photo.widths.map((w) => `${url(w)} ${w}w`).join(", ")}
+      sizes={sizes}
+      width={photo.width}
+      height={photo.height}
+      alt={decorative ? "" : photo.alt}
+      loading={priority ? "eager" : "lazy"}
+      decoding="async"
+      style={position ? { objectPosition: position } : undefined}
+    />
   );
 }

@@ -2,7 +2,8 @@ import Link from "next/link";
 import { ArrowRight, Info, MonitorPlay } from "lucide-react";
 import { specGroups } from "@/data/content";
 import { ProductArt } from "@/components/ProductArt";
-import type { ArtKind } from "@/data/content";
+import type { ArtKind, SitePhoto } from "@/data/content";
+import { ResponsivePhoto } from "@/components/ui";
 
 /** Grouped specification table: one accessible <table> per group, readable on mobile. */
 export function SpecificationTable() {
@@ -81,10 +82,32 @@ export function StudioInvite({ compact = false }: { compact?: boolean }) {
   );
 }
 
-export function ArtCard({ title, text, art, href, cta = "Explore" }: { title: string; text: string; art: ArtKind; href: string; cta?: string }) {
+export function ArtCard({
+  title,
+  text,
+  art,
+  href,
+  cta = "Explore",
+  photo,
+  position,
+}: {
+  title: string;
+  text: string;
+  art: ArtKind;
+  href: string;
+  cta?: string;
+  photo?: SitePhoto;
+  position?: string;
+}) {
   return (
     <Link href={href} className="art-card">
-      <ProductArt kind={art} />
+      {photo ? (
+        <div className="product-art product-photo">
+          <ResponsivePhoto photo={photo} position={position} sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 600px" />
+        </div>
+      ) : (
+        <ProductArt kind={art} />
+      )}
       <div className="art-card-body">
         <h3>{title}</h3>
         <p>{text}</p>
