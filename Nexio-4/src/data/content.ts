@@ -93,6 +93,12 @@ export const sitePhotos = {
     height: 1086,
     alt: "A large-format LED display showing a mountain landscape on the wall of a corporate conference room",
   },
+  aboutTeam: {
+    file: "a_crisp_modern_corporate_conference_room_scene_p.png",
+    width: 1448,
+    height: 1086,
+    alt: "A NEXIO team presenting its capabilities on a large interactive display to a client, in a modern meeting room with computers and conferencing equipment",
+  },
   peripherals: {
     file: "Modern Black Tech Desk Setup.jpg",
     width: 1448,
@@ -111,7 +117,7 @@ export type ArtKind =
 
 export const company = {
   intro:
-    "NEXIO R&D TECH PRIVATE LIMITED is a technology-driven company focused on IT products, dependable technology solutions, professional services, customer-centric support, system solutions and emerging innovation.",
+    "NEXIO R&D TECH PRIVATE LIMITED is a technology-driven company focused on IT products, dependable technology solutions, professional services, technical support and services, system solutions and emerging innovation.",
   belief:
     "We bring together technology, creativity and practical expertise to make digital experiences smarter, simpler and more accessible.",
   vision:

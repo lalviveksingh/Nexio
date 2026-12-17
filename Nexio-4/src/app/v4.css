@@ -1619,3 +1619,15 @@ body.nav-open .wa-float {
     margin-inline: auto;
   }
 }
+
+/* ---------- About — Our Story (Dec 2026 business feedback) ----------
+   The company statement is a lead paragraph (body font, .lead scale and line-height from base.css),
+   kept subordinate to the section heading; only weight, colour and measure are set here. */
+.overview .story-statement {
+  max-width: 60ch;
+  font-weight: 500;
+  color: var(--ink);
+}
+.overview-side .muted {
+  max-width: 52ch;
+}

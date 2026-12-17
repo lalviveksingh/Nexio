@@ -563,13 +563,6 @@ figcaption.frame-bar,
   display: grid;
   gap: 32px 72px;
 }
-.statement-sys {
-  font-family: var(--font-display);
-  font-weight: 500;
-  font-size: clamp(1.45rem, 2.4vw, 2.1rem);
-  line-height: 1.25;
-  letter-spacing: -0.02em;
-}
 .overview-side {
   display: grid;
   gap: 24px;

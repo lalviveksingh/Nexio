@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { company, howWeWork, photos, rdFocus, values } from "@/data/content";
-import { Photo } from "@/components/ui";
+import { company, howWeWork, rdFocus, sitePhotos, values } from "@/data/content";
+import { ResponsivePhoto } from "@/components/ui";
 import { Icon } from "@/components/Icon";
 import { MaskReveal, Reveal, RevealGroup, RevealItem, WordReveal } from "@/components/Motion";
 import { SysHead } from "@/components/sys";
@@ -31,7 +31,9 @@ export default function AboutPage() {
           </div>
           <div className="v4-hero-visual">
             <MaskReveal onMount delay={0.25} className="v4-hero-photo">
-              <Photo photo={photos.displayInstalled} priority sizes="(max-width: 1023px) 100vw, 50vw" position="66% 50%" />
+              <div className="photo">
+                <ResponsivePhoto photo={sitePhotos.aboutTeam} priority />
+              </div>
             </MaskReveal>
           </div>
         </div>
@@ -42,12 +44,12 @@ export default function AboutPage() {
           <SysHead code="A/01" label="Our story" id="story-title" title="A technology company built around practical outcomes." />
           <div className="overview">
             <Reveal>
-              <p className="statement-sys">{company.intro}</p>
+              <p className="lead story-statement">{company.intro}</p>
             </Reveal>
             <Reveal delay={0.1} className="overview-side">
               <p className="muted">
                 We bring together technology, creativity and practical expertise — supplying products, helping organisations plan
-                and deploy solutions, and supporting them after delivery.
+                and deploy solutions, and providing technical support and services after delivery.
               </p>
             </Reveal>
           </div>
