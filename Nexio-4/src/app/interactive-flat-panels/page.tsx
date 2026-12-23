@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Check } from "lucide-react";
-import { cameraNote, inTheBox, inTheBoxNote, panelBenefits, photos, softwareGroups, specNote } from "@/data/content";
-import { ButtonLink, Photo } from "@/components/ui";
+import { cameraNote, inTheBox, inTheBoxNote, panelBenefits, photos, sitePhotos, softwareGroups, specNote } from "@/data/content";
+import { ButtonLink, Photo, ResponsivePhoto } from "@/components/ui";
 import { Icon } from "@/components/Icon";
 import { Note, SpecificationTable } from "@/components/blocks";
 import { FeatureExplorer, SizeSelector } from "@/components/product";
@@ -54,7 +54,9 @@ export default function PanelsPage() {
           </div>
           <div className="v4-hero-visual">
             <MaskReveal onMount delay={0.25} className="v4-hero-photo">
-              <Photo photo={photos.touchWriting} priority sizes="(max-width: 1023px) 100vw, 52vw" position="60% 50%" />
+              <div className="photo">
+                <ResponsivePhoto photo={sitePhotos.ifpd} priority />
+              </div>
             </MaskReveal>
           </div>
         </div>
@@ -62,7 +64,7 @@ export default function PanelsPage() {
 
       <section className="section" aria-labelledby="benefits-title">
         <div className="container">
-          <SysHead code="F/01" label="Product benefits" id="benefits-title" title="Built for everyday teaching and meetings." />
+          <SysHead label="Product benefits" id="benefits-title" title="Built for everyday teaching and meetings." />
           <RevealGroup className="module-grid four">
             {panelBenefits.map((b) => (
               <RevealItem key={b.title} className="mod">
@@ -79,7 +81,7 @@ export default function PanelsPage() {
 
       <section className="section bg-alt" aria-labelledby="fx-title">
         <div className="container">
-          <SysHead code="F/02" label="Feature explorer" id="fx-title" title="What’s inside." lead="Select a feature group — works with touch, mouse and keyboard." />
+          <SysHead label="Feature explorer" id="fx-title" title="What’s inside." lead="Select a feature group — works with touch, mouse and keyboard." />
           <Reveal>
             <FeatureExplorer />
           </Reveal>
@@ -88,7 +90,7 @@ export default function PanelsPage() {
 
       <section className="section" aria-labelledby="size-title">
         <div className="container">
-          <SysHead code="F/03" label="Configuration selector" id="size-title" title="Choose a size family." lead="See the published dimensions, mounting and power for each size." />
+          <SysHead label="Configuration selector" id="size-title" title="Choose a size family." lead="See the published dimensions, mounting and power for each size." />
           <Reveal>
             <SizeSelector />
           </Reveal>
@@ -97,7 +99,7 @@ export default function PanelsPage() {
 
       <section id="specifications" className="section bg-alt" aria-labelledby="spec-title">
         <div className="container">
-          <SysHead code="F/04" label="Technical specifications" id="spec-title" title="Specifications." lead={specNote} />
+          <SysHead label="Technical specifications" id="spec-title" title="Specifications." lead={specNote} />
           <Reveal>
             <Note tone="warn">{cameraNote}</Note>
           </Reveal>
@@ -109,7 +111,7 @@ export default function PanelsPage() {
 
       <section className="section" aria-labelledby="sw-title">
         <div className="container">
-          <SysHead code="F/05" label="Software capabilities" id="sw-title" title="Teaching software, organised." lead="Available software features may vary by display model and software configuration." />
+          <SysHead label="Software capabilities" id="sw-title" title="Teaching software, organised." lead="Available software features may vary by display model and software configuration." />
           <RevealGroup className="sw-grid">
             {softwareGroups.map((g) => (
               <RevealItem key={g.title} className="sw-card">
@@ -142,7 +144,7 @@ export default function PanelsPage() {
             <Photo photo={photos.opsConnectivity} sizes="(max-width: 1023px) 100vw, 50vw" position="55% 60%" />
           </MaskReveal>
           <div className="split-v4-copy">
-            <SysHead code="F/06" label="What is included" id="box-title" title="In the box." />
+            <SysHead label="What is included" id="box-title" title="In the box." />
             <RevealGroup as="ul" className="box-list">
               {inTheBox.map((b) => (
                 <RevealItem as="li" key={b}>
@@ -156,7 +158,6 @@ export default function PanelsPage() {
       </section>
 
       <Cta
-        code="F/END"
         title="Find the right panel for your rooms."
         text="Tell us about your rooms, the number of panels you need and how they will be used. We’ll share suitable options and the verified datasheet for your configuration."
         primary={{ label: "Request a product quotation", href: quote }}

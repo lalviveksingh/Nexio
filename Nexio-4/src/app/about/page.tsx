@@ -41,7 +41,7 @@ export default function AboutPage() {
 
       <section className="section" aria-labelledby="story-title">
         <div className="container">
-          <SysHead code="A/01" label="Our story" id="story-title" title="A technology company built around practical outcomes." />
+          <SysHead label="Our story" id="story-title" title="A technology company built around practical outcomes." />
           <div className="overview">
             <Reveal>
               <p className="lead story-statement">{company.intro}</p>
@@ -58,7 +58,7 @@ export default function AboutPage() {
 
       <section className="section bg-alt" aria-labelledby="vm-title">
         <div className="container">
-          <SysHead code="A/02" label="Direction" id="vm-title" title="Vision & mission." />
+          <SysHead label="Direction" id="vm-title" title="Vision & mission." />
           <RevealGroup className="module-grid two">
             <RevealItem className="mod mod-lg">
               <span className="sys-code">Vision</span>
@@ -74,7 +74,7 @@ export default function AboutPage() {
 
       <section className="section" aria-labelledby="values-title">
         <div className="container">
-          <SysHead code="A/03" label="Values" id="values-title" title="Five values we work by." />
+          <SysHead label="Values" id="values-title" title="Five values we work by." />
           <RevealGroup as="ol" className="values-grid">
             {values.map((v, i) => (
               <RevealItem as="li" key={v.title} className="value-mod">
@@ -90,7 +90,7 @@ export default function AboutPage() {
 
       <section className="section bg-alt" aria-labelledby="how-title">
         <div className="container">
-          <SysHead code="A/04" label="How NEXIO works" id="how-title" title="From requirement to long-term support." />
+          <SysHead label="How NEXIO works" id="how-title" title="From requirement to long-term support." />
           <RevealGroup as="ol" className="timeline">
             {howWeWork.map((s, i) => (
               <RevealItem as="li" key={s.title} className="timeline-step">
@@ -109,7 +109,7 @@ export default function AboutPage() {
       <section className="section" aria-labelledby="rd-title">
         <div className="container">
           <div className="stage stage-text">
-            <SysHead code="A/05" label="Research & development" id="rd-title" inverse title="Exploring better ways to make technology useful." />
+            <SysHead label="Research & development" id="rd-title" inverse title="Exploring better ways to make technology useful." />
             <RevealGroup as="ul" className="rd-list">
               {rdFocus.map((r) => (
                 <RevealItem as="li" key={r.title}>
@@ -125,7 +125,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <Cta code="A/END" title="Let’s talk about what you’re building next." />
+      <Cta title="Let’s talk about what you’re building next." />
     </>
   );
 }

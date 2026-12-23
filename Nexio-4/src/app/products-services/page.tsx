@@ -50,7 +50,7 @@ export default function ProductsServicesPage() {
       {/* A — five pillars, full descriptions, once */}
       <section id="pillars" className="section" aria-labelledby="pillars-title">
         <div className="container">
-          <SysHead code="S/01" label="Business pillars" id="pillars-title" title="Five pillars of service." />
+          <SysHead label="Business pillars" id="pillars-title" title="Five pillars of service." />
           <RevealGroup className="pillar-rows">
             {pillars.map((p) => (
               <RevealItem key={p.id} className="pillar-row">
@@ -78,7 +78,7 @@ export default function ProductsServicesPage() {
       {/* B — ten categories (Version 2 names and order) */}
       <section id="catalogue" className="section bg-alt" aria-labelledby="catalogue-title">
         <div className="container">
-          <SysHead code="S/02" label="Product categories" id="catalogue-title" title="Ten categories. One clear structure." lead="Filter by area, explore a category or send an enquiry straight from its card." />
+          <SysHead label="Product categories" id="catalogue-title" title="Ten categories. One clear structure." lead="Filter by area, explore a category or send an enquiry straight from its card." />
           <CategoryCatalogue />
         </div>
       </section>
@@ -86,7 +86,7 @@ export default function ProductsServicesPage() {
       {/* C — extended families, nested under their categories */}
       <section id="families" className="section" aria-labelledby="families-title">
         <div className="container">
-          <SysHead code="S/03" label="Computing & display families" id="families-title" title="Product families within our categories." lead={configNote} />
+          <SysHead label="Computing & display families" id="families-title" title="Product families within our categories." lead={configNote} />
           {familyCats.map((c) => (
             <div key={c.id} id={`families-${c.id}`} className="family-group">
               <Reveal>
@@ -105,7 +105,7 @@ export default function ProductsServicesPage() {
                         <h4>{f.name}</h4>
                         <p>{f.summary}</p>
                         <p className="family-config">{configNote}</p>
-                        <Link className="text-link" href={`/contact?type=product&product=${encodeURIComponent(f.name)}`}>
+                        <Link className="spec-link" href={`/contact?type=product&product=${encodeURIComponent(f.name)}`}>
                           <span>Request a specification sheet</span>
                           <span className="sr-only"> for {f.name}</span>
                         </Link>
@@ -122,7 +122,7 @@ export default function ProductsServicesPage() {
       {/* D — end-to-end services (actions, not the pillars again) */}
       <section id="services" className="section bg-alt" aria-labelledby="services-title">
         <div className="container">
-          <SysHead code="S/04" label="End-to-end services" id="services-title" title="From planning to long-term support." lead={servicesNote} />
+          <SysHead label="End-to-end services" id="services-title" title="From planning to long-term support." lead={servicesNote} />
           <RevealGroup className="module-grid three">
             {services.map((s, i) => (
               <RevealItem key={s.title} className="mod">
@@ -140,7 +140,7 @@ export default function ProductsServicesPage() {
         </div>
       </section>
 
-      <Cta code="S/END" title="Need a complete set-up, not just a product?" text="NEXIO can combine products, integration, installation and after-sales support into one solution for your institution or business." primary={{ label: "Send a product enquiry", href: "/contact?type=product" }} />
+      <Cta title="Need a complete set-up, not just a product?" text="NEXIO can combine products, integration, installation and after-sales support into one solution for your institution or business." primary={{ label: "Send a product enquiry", href: "/contact?type=product" }} />
     </>
   );
 }

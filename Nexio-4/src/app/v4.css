@@ -1065,15 +1065,19 @@
   font-weight: 700;
   letter-spacing: 0.04em;
 }
+/* Classroom Studio banner button: brand teal (#2F5455) with white text (~9:1) on the orange banner. */
 .btn-ink {
-  --btn-bg: var(--brand-ink);
+  --btn-bg: var(--brand-teal);
   --btn-ink: #ffffff;
-  --btn-border: var(--brand-ink);
+  --btn-border: var(--brand-teal);
   justify-self: start;
 }
 .btn-ink:hover {
-  --btn-bg: var(--brand-teal);
-  --btn-border: var(--brand-teal);
+  --btn-bg: #23403f;
+  --btn-border: #23403f;
+}
+.btn-ink:focus-visible {
+  outline-color: var(--brand-ink); /* stays visible on orange in both themes */
 }
 .mini-studio {
   border-radius: 14px;
@@ -1216,6 +1220,7 @@
 }
 .choice input {
   accent-color: var(--brand);
+  flex: none; /* keep the radio full size when a long label wraps */
   width: 18px;
   height: 18px;
   margin: 0;
@@ -1600,7 +1605,7 @@ body.nav-open .wa-float {
     align-items: start;
   }
   .split-classroom .split-v4-media {
-    margin-top: 61px; /* level with the section heading (h2), below the NX/02 label */
+    margin-top: 61px; /* level with the section heading (h2), below the section label */
   }
   .split-classroom .photo {
     aspect-ratio: 3 / 2;
@@ -1630,4 +1635,73 @@ body.nav-open .wa-float {
 }
 .overview-side .muted {
   max-width: 52ch;
+}
+
+/* ---------- Section heads without decorative codes (Dec 2026) ----------
+   The dot now sits beside the descriptive label. */
+.sys-head-bar .sys-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ---------- Product families: "Request a specification sheet" (Dec 2026) ----------
+   A true text underline that follows the words when they wrap (the shared .text-link draws a
+   full-width background line, which crossed through wrapped text in these narrow cards). */
+.family-card .spec-link {
+  display: inline-block;
+  margin-top: 10px;
+  padding-block: 4px;
+  color: var(--brand);
+  font-weight: 600;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+  transition: color 0.2s var(--ease), text-decoration-color 0.2s var(--ease);
+}
+.family-card .spec-link:hover {
+  color: var(--ink);
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 2px;
+}
+
+/* ---------- Classroom Solutions enquiry: wide two-column form (Dec 2026) ----------
+   The shared .form-shell gives the intro the wide column and the form ~430px, which made the
+   classroom form narrow and very tall. Here only: intro above a full-width form on tablet/small
+   desktop, then a narrow intro column beside a wide form from 1200px. Schema, order and
+   conditional logic are untouched; the short choice groups become half-width so rows pair up
+   in DOM order (room type | display size, quantity | installation). */
+@media (min-width: 768px) {
+  .form-shell-classroom .choice-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .form-shell-classroom .form-grid > fieldset.field-panelSize,
+  .form-shell-classroom .form-grid > fieldset.field-installation {
+    grid-column: auto;
+  }
+  .form-shell-classroom .field-panelSize .choice-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .form-shell.form-shell-classroom {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+  .form-shell-classroom .sys-head {
+    margin-bottom: 24px;
+  }
+  .form-shell-classroom > div:first-child .lead {
+    max-width: 62ch;
+  }
+}
+@media (min-width: 1200px) {
+  .form-shell.form-shell-classroom {
+    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+    gap: 56px;
+  }
 }

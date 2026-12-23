@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { classroom, classroomCapabilities, classroomUseCases, ecosystem, photos, teachingWorkflow } from "@/data/content";
-import { ButtonLink, Photo } from "@/components/ui";
+import { classroom, classroomCapabilities, classroomUseCases, ecosystem, photos, sitePhotos, teachingWorkflow } from "@/data/content";
+import { ButtonLink, Photo, ResponsivePhoto } from "@/components/ui";
 import { Icon } from "@/components/Icon";
 import { StudioInvite } from "@/components/blocks";
 import { EnquiryForm } from "@/components/EnquiryForm";
@@ -50,7 +50,7 @@ export default function ClassroomPage() {
 
       <section id="ecosystem" className="section" aria-labelledby="eco-title">
         <div className="container">
-          <SysHead code="C/01" label="The classroom ecosystem" id="eco-title" title="A connected classroom, not just a screen." lead="Every part connects back to the interactive panel at the front of the room." />
+          <SysHead label="The classroom ecosystem" id="eco-title" title="A connected classroom, not just a screen." lead="Every part connects back to the interactive panel at the front of the room." />
           <EcosystemDiagram hub={hub} nodes={nodes} />
         </div>
       </section>
@@ -65,7 +65,7 @@ export default function ClassroomPage() {
 
       <section className="section bg-alt" aria-labelledby="flow-title">
         <div className="container">
-          <SysHead code="C/02" label="Teaching workflow" id="flow-title" title="Before, during and after class." lead="Website demo workflows you can try in the Classroom Studio — not a learning management system." />
+          <SysHead label="Teaching workflow" id="flow-title" title="Before, during and after class." lead="Website demo workflows you can try in the Classroom Studio — not a learning management system." />
           <RevealGroup as="ol" className="workflow">
             {teachingWorkflow.map((w, i) => (
               <RevealItem as="li" key={w.stage} className="workflow-step">
@@ -86,12 +86,14 @@ export default function ClassroomPage() {
       </section>
 
       <section className="section" aria-labelledby="use-title">
-        <div className="container split-v4">
+        <div className="container split-v4 split-classroom">
           <MaskReveal direction="left" className="split-v4-media">
-            <Photo photo={photos.teacherLesson} sizes="(max-width: 1023px) 100vw, 50vw" position="45% 40%" />
+            <div className="photo">
+              <ResponsivePhoto photo={sitePhotos.smartClassroom} />
+            </div>
           </MaskReveal>
           <div className="split-v4-copy">
-            <SysHead code="C/03" label="Use cases" id="use-title" title="For every kind of learning space." />
+            <SysHead label="Use cases" id="use-title" title="For every kind of learning space." />
             <RevealGroup as="ul" className="highlight-list">
               {classroomUseCases.map((u) => (
                 <RevealItem as="li" key={u.title}>
@@ -111,7 +113,7 @@ export default function ClassroomPage() {
 
       <section className="section bg-alt" aria-labelledby="cap-title">
         <div className="container">
-          <SysHead code="C/04" label="Interactive capabilities" id="cap-title" title="What the classroom can do." lead="Available features may vary by display model and software configuration." />
+          <SysHead label="Interactive capabilities" id="cap-title" title="What the classroom can do." lead="Available features may vary by display model and software configuration." />
           <RevealGroup className="module-grid three">
             {classroomCapabilities.map((c, i) => (
               <RevealItem key={c.title} className="mod">
@@ -130,9 +132,9 @@ export default function ClassroomPage() {
       </section>
 
       <section id="classroom-enquiry" className="section" aria-labelledby="enq-title">
-        <div className="container form-shell">
+        <div className="container form-shell form-shell-classroom">
           <div>
-            <SysHead code="C/05" label="Plan your classroom" id="enq-title" title="Request a classroom demonstration or quotation." />
+            <SysHead label="Plan your classroom" id="enq-title" title="Request a classroom demonstration or quotation." />
             <Reveal>
               <p className="lead muted">
                 Tell us about your institute, city, room type, preferred panel size and whether you need installation. The NEXIO team

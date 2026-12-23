@@ -73,7 +73,7 @@ export default function HomePage() {
       {/* 3 — Five business pillars (short promise only; full descriptions live on Products & Services) */}
       <section className="section" aria-labelledby="pillars-title">
         <div className="container">
-          <SysHead code="NX/01" label="What we do" id="pillars-title" title="Five capabilities. One integrated partner." lead="Products, solutions, supply, support and development — designed to work together." />
+          <SysHead label="What we do" id="pillars-title" title="Five capabilities. One integrated partner." lead="Products, solutions, supply, support and development — designed to work together." />
           <RevealGroup as="ul" className="pillar-grid">
             {pillars.map((p) => (
               <RevealItem as="li" key={p.id}>
@@ -103,7 +103,7 @@ export default function HomePage() {
             </div>
           </MaskReveal>
           <div className="split-v4-copy">
-            <SysHead code="NX/02" label="Smart classroom" id="classroom-title" title="Smart classrooms. Smarter learning." />
+            <SysHead label="Smart classroom" id="classroom-title" title="Smart classrooms. Smarter learning." />
             <Reveal>
               <p className="lead">Interactive displays bring visual teaching, participation and collaboration together at the front of the room.</p>
             </Reveal>
@@ -134,7 +134,6 @@ export default function HomePage() {
       <section className="section" aria-labelledby="portfolio-title">
         <div className="container">
           <SysHead
-            code="NX/03"
             label="Product portfolio"
             id="portfolio-title"
             title="Displays, computing and the essentials around them."
@@ -153,7 +152,7 @@ export default function HomePage() {
       {/* 6 — Solutions by environment */}
       <section className="section bg-alt" aria-labelledby="env-title">
         <div className="container">
-          <SysHead code="NX/04" label="Solutions by environment" id="env-title" title="Technology shaped for where you work." />
+          <SysHead label="Solutions by environment" id="env-title" title="Technology shaped for where you work." />
           <RevealGroup as="ul" className="env-cards">
             {environments.map((e) => (
               <RevealItem as="li" key={e.id} className="env-card">
@@ -176,7 +175,7 @@ export default function HomePage() {
       {/* 7 — Why NEXIO */}
       <section className="section" aria-labelledby="why-title">
         <div className="container">
-          <SysHead code="NX/05" label="Why NEXIO" id="why-title" title="Built to be dependable." />
+          <SysHead label="Why NEXIO" id="why-title" title="Built to be dependable." />
           <RevealGroup className="module-grid four">
             {whyNexio.map((w, i) => (
               <RevealItem key={w.title} className="mod">

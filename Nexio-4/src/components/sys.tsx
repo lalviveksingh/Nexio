@@ -7,16 +7,14 @@ import { ease } from "@/components/Motion";
 import { Icon } from "@/components/Icon";
 import type { IconKey } from "@/data/content";
 
-/** Section head: mono code + a hairline that draws in once. */
+/** Section head: descriptive label + a hairline that draws in once. (Decorative section codes were removed in Dec 2026.) */
 export function SysHead({
-  code,
   label,
   title,
   lead,
   id,
   inverse,
 }: {
-  code: string;
   label: string;
   title: ReactNode;
   lead?: ReactNode;
@@ -26,11 +24,10 @@ export function SysHead({
   return (
     <div className={`sys-head ${inverse ? "inverse" : ""}`}>
       <div className="sys-head-bar">
-        <span className="sys-code">
+        <span className="sys-label">
           <span className="sys-dot" aria-hidden="true" />
-          {code}
+          {label}
         </span>
-        <span className="sys-label">{label}</span>
         <motion.span
           className="sys-line"
           aria-hidden="true"
