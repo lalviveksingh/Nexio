@@ -10,3 +10,12 @@ TEST_DB_PORT=3306 TEST_DB_USER=... TEST_DB_PASSWORD=... TEST_DB_NAME=nexio_test 
 
 **The `enquiries` table in that database is dropped and recreated.** The script refuses to run unless
 the database name contains `test`. Never point it at the production database.
+
+## Public contact details
+
+Checks the email, phone and WhatsApp links in every built page. Needs no database.
+
+```bash
+npm run build
+npm run test:contact
+```

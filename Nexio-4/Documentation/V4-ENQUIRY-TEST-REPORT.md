@@ -1,6 +1,6 @@
 # NEXIO Version 4 — contact & enquiry integration: test report (13 Dec 2026)
 
-> **Historical (Dec 2026).** Describes the earlier email-only version. Enquiries are now saved to MySQL first; see the README and `scripts/test/`.
+> **Historical (Dec 2026).** Describes the earlier email-only version. Enquiries are now saved to MySQL first; see the README and `scripts/test/`. The contact address used then has been replaced by `enquiries@nexiordtech.com`.
 
 Everything below was **actually exercised** against a production build (`next build && next start`) on this machine. Anything not verified is listed under §5.
 
@@ -19,7 +19,7 @@ Raw output: `e2e-result-2026-12-13.txt`. Highlights:
 | Area | Verified |
 |---|---|
 | Acceptance | Valid enquiry gets `200 {ok, id:"NX-XXXXXXXX"}` only after the provider accepted the email |
-| Email | To `nexiordtech@gmail.com`; subject "New Customer Enquiry — NEXIO"; body wording incl. reference and date/time; Reply-To = customer |
+| Email | To the earlier contact address; subject "New Customer Enquiry — NEXIO"; body wording incl. reference and date/time; Reply-To = customer |
 | Attachment | Real `.xlsx` (ZIP/OOXML), filename `NEXIO_Enquiry_2026-12-13_NX-….xlsx`. Resend: base64 attachment decodes to a valid workbook. |
 | Workbook content | Sheets "Enquiry" + "Details"; bold header; wrapped requirements; `dd-mmm-yyyy` date; all core fields; message with newline + Unicode intact; all schema fields (city, room type, size, quantity, installation, source page) |
 | Dynamic fields | Keys **not in the schema** (`preferredCallTime`, array `campuses`, object `budget`) appear as "Preferred Call Time", "North campus, South campus", "Currency: INR; Range: Not decided". Internal keys (idempotency key, timestamps, honeypot) are not included. |
@@ -38,7 +38,7 @@ The generated workbook (`sample-enquiry-NEXIO_Enquiry_test.xlsx`, test data only
 ## 4. Browser checks (Chromium, production build)
 
 **Contact links.**
-- `tel:+919911837655`, `tel:+919711765554` and `mailto:nexiordtech@gmail.com` are present on every page.
+- `tel:+919911837655`, `tel:+919711765554` and the `mailto:` link to the earlier contact address are present on every page.
 - Every WhatsApp link is `https://wa.me/919911837655`.
 - A desktop click opens `https://web.whatsapp.com/send?phone=919911837655&text=…`.
 - The floating button is hidden on Contact and on the Classroom Studio.
@@ -93,13 +93,13 @@ The generated workbook (`sample-enquiry-NEXIO_Enquiry_test.xlsx`, test data only
 - Tested locally under `/Nexio/Nexio-4/`:
   - client validation still blocks an empty submit;
   - a valid submit makes **no API call** and shows **no success**;
-  - the message reads "Online enquiries are not available here yet", with direct links to `tel:+919911837655`, `tel:+919711765554`, `mailto:nexiordtech@gmail.com` and `wa.me/919911837655`;
+  - the message reads "Online enquiries are not available here yet", with direct links to `tel:+919911837655`, `tel:+919711765554`, the `mailto:` link to the earlier contact address and `wa.me/919911837655`;
   - entered values stay in the form.
-- The public contact email stays `nexiordtech@gmail.com`. The temporary backend recipient is never shown on the site.
+- The public contact email stays the earlier contact address. The temporary backend recipient is never shown on the site.
 
 ## 7. Not verified
 | Item | Status |
 |---|---|
-| Delivery to `nexiordtech@gmail.com` | Not possible yet. Resend's onboarding sender only reaches the account owner. Needs a verified domain, or a Resend account owned by nexiordtech (see README → Email service setup). |
+| Delivery to the earlier contact address | Not possible yet. Resend's onboarding sender only reaches the account owner. Needs a verified domain, or a Resend account owned by nexiordtech (see README → Email service setup). |
 | Email backend on a public server | Waiting for NEXIO's own server. GitHub Pages cannot run it. |
 | Real phones (iPhone Safari, Android Chrome) | Not tested; Chromium emulation only. Check the dialler and WhatsApp hand-off on a phone. |

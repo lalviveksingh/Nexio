@@ -80,7 +80,7 @@ These are set once, in `src/config/site.ts`, and used everywhere:
 |---|---|---|
 | Phone | +91 9911837655 | `tel:+919911837655` |
 | Phone | +91 9711765554 | `tel:+919711765554` |
-| Email | nexiordtech@gmail.com | `mailto:nexiordtech@gmail.com` |
+| Email | enquiries@nexiordtech.com | `mailto:enquiries@nexiordtech.com` |
 | WhatsApp | +91 9911837655 | `https://wa.me/919911837655` |
 
 They appear in:

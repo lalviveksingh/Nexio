@@ -10,7 +10,8 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "build:pages": "node scripts/build-pages.mjs /Nexio/Nexio-4",
-    "db:check": "node scripts/db-check.mjs"
+    "db:check": "node scripts/db-check.mjs",
+    "test:contact": "node scripts/test/contact-details.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.2",

@@ -14,7 +14,7 @@ const clean = (value: string | undefined) => {
 /** Confirmed by NEXIO. Display format "+91 99118 37655"-style is kept as supplied. */
 const OFFICIAL = {
   phones: ["+91 9911837655", "+91 9711765554"],
-  email: "nexiordtech@gmail.com",
+  email: "enquiries@nexiordtech.com",
   whatsapp: "919911837655",
 };
 
