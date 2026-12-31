@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageUrl } from "@/lib/seo";
 import { company, howWeWork, rdFocus, sitePhotos, values } from "@/data/content";
 import { ResponsivePhoto } from "@/components/ui";
 import { Icon } from "@/components/Icon";
@@ -7,6 +8,7 @@ import { SysHead } from "@/components/sys";
 import { Cta } from "@/components/Cta";
 
 export const metadata: Metadata = {
+  ...pageUrl("/about"),
   title: "About NEXIO",
   description: "NEXIO R&D Tech — our story, vision, mission, values, way of working and research & development focus.",
 };

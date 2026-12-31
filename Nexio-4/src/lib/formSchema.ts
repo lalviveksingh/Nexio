@@ -132,5 +132,4 @@ export function labelFor(schema: FormSchema, id: string) {
 export type SubmitResponse =
   | { ok: true; id: string; duplicate?: boolean }
   | { ok: false; code: "VALIDATION"; errors: Errors }
-  | { ok: false; code: "ALREADY_SUBMITTED"; id: string }
-  | { ok: false; code: "EMAIL_NOT_CONFIGURED" | "SEND_FAILED" | "RATE_LIMITED" | "BAD_REQUEST" | "IN_PROGRESS" };
+  | { ok: false; code: "NOT_CONFIGURED" | "SAVE_FAILED" | "RATE_LIMITED" | "BAD_REQUEST" };

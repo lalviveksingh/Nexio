@@ -4,7 +4,7 @@ Version 4 is a refined copy of the approved Version 2 (`../Nexio-2`, which is un
 
 **Live demo:** https://lalviveksingh.github.io/Nexio/Nexio-4/ · Version 2 stays at https://lalviveksingh.github.io/Nexio/Nexio-2/
 
-Stack: **Next.js 15 (App Router) · React 19 · TypeScript · CSS design tokens · Motion · Lucide · ExcelJS · Resend (HTTP API) or SMTP via nodemailer**. Fonts are self-hosted from `@fontsource-variable` (Plus Jakarta Sans, Inter — OFL), so builds never depend on downloading Google Fonts.
+Stack: **Next.js 15 (App Router) · React 19 · TypeScript · CSS design tokens · Motion · Lucide · MySQL (mysql2) · ExcelJS · SMTP (nodemailer) or Resend**. Fonts are self-hosted from `@fontsource-variable` (Plus Jakarta Sans, Inter — OFL), so builds never depend on downloading Google Fonts.
 
 ## Routes
 
@@ -17,20 +17,21 @@ Stack: **Next.js 15 (App Router) · React 19 · TypeScript · CSS design tokens 
 | `/interactive-flat-panels` | Hero (65/75/86″), 8 benefits, feature explorer tabs, size/configuration selector, grouped spec tables, software groups, in-the-box, CTAs |
 | `/contact` | Enquiry-type selector and schema-driven form, WhatsApp click-to-chat, contact blocks |
 | `/classroom-studio` | **Classroom Studio**: interactive website demo with sample data |
-| `/api/enquiry` | Server-side validation → Excel workbook → email (needs a Node.js server; **not available on GitHub Pages**) |
+| `/api/enquiry` | Saves enquiries to MySQL, then emails NEXIO (needs the Node.js server; **not available on GitHub Pages**) |
 
 ## Run, build, deploy
 
 ```bash
-npm install
+npm ci
 npm run dev -- -p 3004        # http://localhost:3004
 npm run typecheck && npm run lint
-npm run build && npm start    # full server build (includes /api/enquiry email)
-npm run build:pages           # static export for GitHub Pages → out/ (base path /Nexio/Nexio-4)
+npm run build && npm start    # production server; port from PORT (default 3000)
+npm run build:pages           # static GitHub Pages demo → out/
+npm run db:check              # tests the database settings (read-only)
 ```
 
-- **Current hosting: GitHub Pages** (static) at https://lalviveksingh.github.io/Nexio/Nexio-4/. See [Hosting](#hosting-current-and-future).
-- **Future hosting: NEXIO's own server** running `npm run build && npm start`, which enables the email backend.
+- **Production:** MilesWeb Node.js hosting at https://nexiordtech.com. Steps: [Documentation/MILESWEB-DEPLOYMENT.md](Documentation/MILESWEB-DEPLOYMENT.md).
+- **Demo:** GitHub Pages, published automatically on every push to `main`. It is static, marked `noindex`, and its enquiry form says honestly that nothing was sent.
 
 ## Brand system
 
@@ -96,127 +97,37 @@ They appear in:
 
 Address, hours and social links stay hidden until NEXIO supplies them.
 
-## Enquiry pipeline: form → Excel → email
+## Enquiries: form → database → email
 
 ```
-Browser form (schema-driven, client validation, idempotency key)
-  → POST /api/enquiry (Node.js server: `next start` on NEXIO's own server)
-      size limit 32 KB · honeypot + minimum fill time · rate limit · key check
-      server-side validation + sanitising against the same schema
-      ExcelJS builds a real .xlsx in memory (Buffer; nothing written to disk)
-      email to NEXIO_ENQUIRY_EMAIL with the workbook attached (Resend or SMTP)
-  ← 200 only after the provider ACCEPTS the email; otherwise an honest error
+Browser form (schema-driven validation, one idempotency key per enquiry)
+  → POST /api/enquiry
+      JSON only · 32 KB limit · honeypot + 3 s minimum · 6 requests / 10 min per visitor
+      validated again on the server against the same schema
+      INSERT into MySQL `enquiries` (parameterised)
+  ← success + reference, only once the row is saved
+      afterwards: email to NEXIO_ENQUIRY_EMAIL with the enquiry as an .xlsx attachment
 ```
 
-### The Excel attachment (`src/lib/excel.ts`)
-- **Filename:** `NEXIO_Enquiry_<YYYY-MM-DD>_<EnquiryID>.xlsx`, for example `NEXIO_Enquiry_2026-12-13_NX-95A2BED8.xlsx`.
-- **Sheet "Enquiry":** one filterable row, with a teal bold header row, frozen header, auto-filter and sized columns.
-  - Columns, in order: Enquiry ID, Submission Date (`dd-mmm-yyyy`), Submission Time (`hh:mm:ss`, IST), Customer Name, Company / Organisation, Email, Phone, Enquiry Category, Product / Service, Requirements (wrapped).
-  - **Every other submitted field** follows in additional columns.
-- **Sheet "Details":** the same enquiry as a readable two-column Field / Value list.
-- **Dynamic fields:**
-  - Schema fields use their schema label, so new or renamed fields appear automatically.
-  - Submitted keys that aren't in the schema are also included with a readable label.
-  - Arrays become "a, b", and objects become "Key: value; …".
-  - Empty optional fields show "—" on the Details sheet.
-- Text is stored as text, not formulas. Control characters are stripped, and Unicode is kept.
-
-### The email (`src/lib/mailer.ts`)
-- To the **backend notification recipient** `NEXIO_ENQUIRY_EMAIL`.
-  - The temporary default is `lalviveksingh2@gmail.com`, the Resend account owner.
-  - Later, set it to `nexiordtech@gmail.com`; no code change is needed.
-  - This is separate from the **public contact email** shown on the website (`nexiordtech@gmail.com`, in `src/config/site.ts`).
-- Subject **"New Customer Enquiry — NEXIO"**, with the body wording specified by NEXIO: reference and submission date/time.
-- Reply-To is set to the customer, so NEXIO can simply press Reply.
-- Provider: **Resend** if `RESEND_API_KEY` is set, otherwise **SMTP** if `SMTP_*` is set, otherwise the API returns `503` and the form says enquiries aren't available.
-- Only non-personal metadata is logged (enquiry ID, provider, message ID, error type).
-
-### What the customer sees
-| Server result | Message | Form values |
-|---|---|---|
-| 200 (provider accepted) | "Submitted… accepted for delivery to the NEXIO team (reference NX-…)" | Cleared on "Send another" |
-| 422 | Field errors and a focusable summary | Kept |
-| 502/500 (provider rejected or down) | "Could not be sent… NEXIO has **not** received it" | Kept; Send again retries safely |
-| Network drop or timeout | "We couldn't confirm… retrying won't send a duplicate" | Kept |
-| 429 | "Too many attempts" | Kept |
-| 503 / GitHub Pages | "Online enquiries are not available here yet… call, email or WhatsApp" | Kept |
-
-"Accepted" means the email provider accepted the message. Final inbox delivery is tracked in the Resend dashboard (delivered, bounced or complained). The site does not claim more than acceptance.
-
-## Duplicate-submission protection
-
-1. **Button guard.** While a request is in flight the submit button is disabled (`aria-busy`), and an in-flight lock ignores extra clicks.
-2. **Idempotency key per enquiry.** The browser creates a random key when an enquiry is first sent.
-   - Every retry of the **same values** reuses that key.
-   - Changing the values, or sending a new enquiry after success, creates a new key, so real new enquiries are never treated as duplicates.
-   - The Enquiry ID is derived from the key, so a retry keeps the same reference.
-3. **Server memory (per instance).**
-   - A key that already succeeded returns the same reference without sending again.
-   - A key still being processed returns `409 IN_PROGRESS`; the browser waits and asks again with the same key.
-4. **Resend `Idempotency-Key` header.** This applies across server processes and restarts: Resend will not send a second email for the same key for about 24 hours.
-
-**Limitations (no database by design):**
-- Steps 3 and 4 protect best when using **Resend**.
-- With **SMTP**, protection relies on steps 1–3 only. A retry after a server restart, or one handled by a different server process, *could* send a second email.
-- If a provider accepted an email but the response was lost (network drop), a retry is deduplicated by Resend. Over SMTP it may produce a duplicate.
-- Exactly-once delivery is therefore **not guaranteed**, especially across processes and restarts. Guaranteeing it would need a shared store such as a database, which is out of scope by design.
-
-Tests proving this behaviour are in `Documentation/V4-ENQUIRY-TEST-REPORT.md`.
-
-## Email service setup (Resend)
-
-The current Resend account is registered to **lalviveksingh2@gmail.com**.
-- Until a domain is verified, Resend only delivers mail sent from `onboarding@resend.dev` **to the account owner's own address**.
-- That is why the temporary recipient is `lalviveksingh2@gmail.com`.
-
-1. In Resend, open **API Keys** and create a key with **Sending access**.
-   - Put it **only** in the server's environment as `RESEND_API_KEY`.
-   - For local tests, put it in `Nexio-4/.env.local`, which git ignores.
-   - Never put it in code, in a `NEXT_PUBLIC_` variable, in GitHub or in documentation.
-2. Leave `NEXIO_FROM_EMAIL` empty while using the onboarding sender.
-3. **To deliver to `nexiordtech@gmail.com`, choose one:**
-   - **(a) Verify a NEXIO domain** in Resend (**Domains → Add**, then add the SPF/DKIM DNS records). Then set `NEXIO_FROM_EMAIL="NEXIO Website <enquiries@your-domain>"` and `NEXIO_ENQUIRY_EMAIL=nexiordtech@gmail.com`.
-   - **(b) Use a Resend account owned by `nexiordtech@gmail.com`**, with its own key, and set `NEXIO_ENQUIRY_EMAIL=nexiordtech@gmail.com`.
-4. Restart the server after changing environment variables.
-
-SMTP (for example a Gmail App Password) is still supported as an alternative when `RESEND_API_KEY` is empty (see `.env.example`).
-
-## Hosting: current and future
-
-### Current: GitHub Pages (static)
-- **URL:** https://lalviveksingh.github.io/Nexio/Nexio-4/
-- **Deploy:** automatic. `../.github/workflows/pages.yml` runs `npm run build:pages` on every push to `main` and publishes to the `gh-pages` branch.
-- **What works:** GitHub Pages serves static files only. All pages, product interactions, the Classroom Studio, phone/email links and WhatsApp work fully.
-- **What can't work there:** `/api/enquiry`, the Excel generation and Resend sending all need a server, so they cannot run on Pages. The static build removes the API route and enables `NEXT_PUBLIC_DEMO_MODE`.
-- **Form behaviour on Pages:** the form still validates, then honestly says the enquiry was **not sent**. It keeps the customer's entries and shows direct links to both phone numbers, the email address and WhatsApp.
-- No secret is ever part of the Pages build: the API key is read only by server code, which is not built for Pages.
-
-### Future: NEXIO's own server
-The same Version 4 app runs on any server with **Node.js 20+**, and then online enquiries work end to end.
-
-```bash
-cd Nexio-4
-npm ci
-npm run build
-npm start -- -p 3000      # run behind Nginx/IIS/Apache with HTTPS, or under a process manager (e.g. PM2)
-```
-
-Set these as server environment variables (or in a `.env.local` file on the server, never committed):
-
-| Variable | Value |
+| File | Role |
 |---|---|
-| `RESEND_API_KEY` | Resend key (secret) |
-| `NEXIO_ENQUIRY_EMAIL` | `lalviveksingh2@gmail.com` now; change to `nexiordtech@gmail.com` later |
-| `NEXIO_FROM_EMAIL` | Empty for the onboarding sender, or a verified-domain sender later |
-| `NEXT_PUBLIC_SITE_URL` | The server's public URL (rebuild after changing) |
+| `src/data/enquiryForm.ts` | The form: fields, options, rules, conditions |
+| `database/schema.sql` | The `enquiries` table |
+| `src/lib/db.ts`, `src/lib/enquiryStore.ts` | Connection pool; field → column mapping and saving |
+| `src/lib/excel.ts`, `src/lib/mailer.ts` | Excel attachment; SMTP or Resend |
 
-Workflow on the server:
-1. A customer submits the form.
-2. `/api/enquiry` validates it against the schema.
-3. ExcelJS builds the `.xlsx` in memory.
-4. Resend emails it to `NEXIO_ENQUIRY_EMAIL`.
-5. The customer sees the accurate status.
+- **Duplicates:** double clicks and retries reuse the same key, and the database allows each key once, so they return the same reference and send no second email.
+- **Email problems never lose an enquiry.** The result is stored in `email_status`: `pending`, `sent`, `failed` or `not_configured`. Failed emails are not retried automatically.
+- **New form fields** need no database change: without a column they are stored as JSON in `extra_fields`.
+- **Logs** contain references and error codes, never customer details.
 
-Changing the recipient needs no code, form or Excel changes: update the variable and restart.
+| Server result | What the customer sees |
+|---|---|
+| 200 | Submitted, with a reference |
+| 422 | Which fields to correct |
+| 429 | Too many attempts |
+| 500 | Not saved, NEXIO has **not** received it; entries kept |
+| 503 (no database settings) / GitHub Pages | Not sent; phone, email and WhatsApp links |
+| No answer | Could not confirm; retrying is safe |
 
-**Optional:** to make the GitHub Pages form submit to the server instead of showing the fallback, the Pages build would need the server's API URL and CORS. That isn't configured; ask when the server exists.
+All settings are listed in `.env.example`. The automated test is described in [scripts/test/README.md](scripts/test/README.md).

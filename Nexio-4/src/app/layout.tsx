@@ -6,6 +6,7 @@ import { FloatingWhatsApp } from "@/components/WhatsApp";
 import { MotionProvider } from "@/components/Motion";
 import { themeInitScript } from "@/lib/theme";
 import { siteConfig } from "@/config/site";
+import { IS_DEMO, openGraphBase } from "@/lib/seo";
 import "./base.css";
 import "./globals.css";
 import "./v4.css";
@@ -35,7 +36,8 @@ export const metadata: Metadata = {
   description:
     "NEXIO R&D Tech — IT products, integrated technology solutions, technical support and interactive classroom solutions with 4K interactive flat panel displays.",
   icons: { icon: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/favicon.svg` },
-  openGraph: { siteName: "NEXIO R&D Tech", type: "website", locale: "en_IN", images: [{ url: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/assets/brand/og-image.png`, width: 1200, height: 630, alt: "NEXIO R&D Tech" }] },
+  openGraph: openGraphBase,
+  ...(IS_DEMO ? { robots: { index: false, follow: false } } : {}),
   twitter: { card: "summary_large_image" },
 };
 

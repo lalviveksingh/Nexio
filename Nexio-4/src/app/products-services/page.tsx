@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageUrl } from "@/lib/seo";
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { categories, configNote, pillars, productFamilies, services, servicesNote } from "@/data/content";
@@ -11,6 +12,7 @@ import { SysHead } from "@/components/sys";
 import { Cta } from "@/components/Cta";
 
 export const metadata: Metadata = {
+  ...pageUrl("/products-services"),
   title: "Products & Services",
   description:
     "IT products, technology solutions, sales & distribution, technical support and R&D — ten product categories, computing and display families, and end-to-end services from NEXIO.",

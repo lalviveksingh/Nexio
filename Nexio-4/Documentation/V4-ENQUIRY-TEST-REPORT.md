@@ -1,5 +1,7 @@
 # NEXIO Version 4 — contact & enquiry integration: test report (13 Dec 2026)
 
+> **Historical (Dec 2026).** Describes the earlier email-only version. Enquiries are now saved to MySQL first; see the README and `scripts/test/`.
+
 Everything below was **actually exercised** against a production build (`next build && next start`) on this machine. Anything not verified is listed under §5.
 
 ## 1. Build & static checks

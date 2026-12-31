@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageUrl } from "@/lib/seo";
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { cameraNote, inTheBox, inTheBoxNote, panelBenefits, photos, sitePhotos, softwareGroups, specNote } from "@/data/content";
@@ -11,6 +12,7 @@ import { SysHead } from "@/components/sys";
 import { Cta } from "@/components/Cta";
 
 export const metadata: Metadata = {
+  ...pageUrl("/interactive-flat-panels"),
   title: "Interactive Flat Panels",
   description:
     "4K interactive flat panel displays in 65, 75 and 86-inch size families for classrooms, training rooms and meeting rooms — features, specifications and software from NEXIO.",

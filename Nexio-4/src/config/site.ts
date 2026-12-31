@@ -26,7 +26,8 @@ export const siteConfig = {
   brand: "NEXIO",
   legalName: "NEXIO R&D TECH PRIVATE LIMITED",
   tagline: "Innovate. Educate. Elevate.",
-  siteUrl: clean(process.env.NEXT_PUBLIC_SITE_URL) ?? "http://localhost:3000",
+  /** Canonical origin, no trailing slash. Keep the default in step with next.config.mjs. */
+  siteUrl: (clean(process.env.NEXT_PUBLIC_SITE_URL) ?? "https://nexiordtech.com").replace(/\/+$/, ""),
   contact: {
     /** e.g. [{ display: "+91 9911837655", tel: "tel:+919911837655" }, …] */
     phones: phoneList,

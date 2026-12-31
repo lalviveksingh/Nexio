@@ -1,43 +1,44 @@
-import { createHash } from "node:crypto";
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { enquiryForm } from "@/data/enquiryForm";
-import { sanitise, validateAll, type SubmitResponse } from "@/lib/formSchema";
+import { sanitise, validateAll, type SubmitResponse, type Values } from "@/lib/formSchema";
+import { dbConfigured, dbErrorCode } from "@/lib/db";
+import { saveEnquiry, setEmailStatus, type EmailStatus } from "@/lib/enquiryStore";
 import { buildEnquiryWorkbook } from "@/lib/excel";
 import { enquiryEmail, MailError, mailConfig, sendMail } from "@/lib/mailer";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-export const maxDuration = 30;
 
 /* ------------------------------------------------------------------ limits */
 const MAX_BODY = 32_000;
 const RESERVED = new Set(["website", "startedAt", "idempotencyKey"]);
 const MAX_EXTRA_KEYS = 25;
 
-/* -------------------------------------------- per-instance in-memory state */
-// NOTE: this memory is per server process (lost on restart, not shared between processes).
-// It is a best-effort guard; the Resend Idempotency-Key header is the cross-process guard.
-// See README → "Duplicate-submission protection".
+/* -------------------------------------------------------------- rate limit */
+// In memory: enough for the single Node.js process this site runs as; resets on restart.
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_PER_WINDOW = 6;
 const hits = new Map<string, number[]>();
-const KEY_TTL = 24 * 60 * 60 * 1000;
-const keys = new Map<string, { state: "pending" | "sent"; id: string; at: number }>();
 
 function rateLimited(ip: string) {
   const now = Date.now();
+  if (hits.size > 5000) for (const [k, v] of hits) if (now - v[v.length - 1] > WINDOW_MS) hits.delete(k);
   const recent = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
   recent.push(now);
-  hits.set(ip, recent);
+  hits.set(ip, recent.slice(-MAX_PER_WINDOW - 1));
   return recent.length > MAX_PER_WINDOW;
 }
-function sweep() {
-  const now = Date.now();
-  for (const [k, v] of keys) if (now - v.at > KEY_TTL) keys.delete(k);
-}
 
-/** Stable enquiry reference derived from the idempotency key: retries get the same ID. */
-const enquiryIdFor = (key: string) => `NX-${createHash("sha256").update(key).digest("hex").slice(0, 8).toUpperCase()}`;
+/**
+ * Visitor address. Each proxy APPENDS to X-Forwarded-For, so entries on the left can be forged by
+ * the sender; only the one added by our own proxy is trusted. TRUSTED_PROXIES = proxies in front of
+ * the app (default 1: the hosting panel's reverse proxy; 2 if a CDN such as Cloudflare is added).
+ */
+function clientIp(request: Request) {
+  const chain = (request.headers.get("x-forwarded-for") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+  const hops = Math.max(1, Number(process.env.TRUSTED_PROXIES) || 1);
+  return chain[Math.max(0, chain.length - hops)] ?? "unknown";
+}
 
 /** Keep unknown submitted keys (future schema fields) in a safe, bounded, printable form. */
 function extraFields(raw: Record<string, unknown>) {
@@ -59,7 +60,36 @@ function extraFields(raw: Record<string, unknown>) {
 
 const json = (body: SubmitResponse, status: number) => NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
+/** Runs after the customer has been answered: the enquiry is already saved, so a mail problem never loses it. */
+async function notify(ref: string, key: string, values: Values, extras: Record<string, unknown>, receivedAt: Date) {
+  let status: EmailStatus = "not_configured";
+  if (mailConfig()) {
+    try {
+      const { buffer, filename, when } = await buildEnquiryWorkbook(enquiryForm, values, extras, { id: ref, receivedAt });
+      const result = await sendMail({
+        ...enquiryEmail(ref, when.display),
+        replyTo: typeof values.email === "string" ? values.email : undefined,
+        attachment: { filename, content: buffer },
+        idempotencyKey: key,
+      });
+      status = "sent";
+      console.info(`[enquiry ${ref}] notification accepted by ${result.provider}`);
+    } catch (e) {
+      status = "failed";
+      // Log only non-personal metadata.
+      console.error(`[enquiry ${ref}] saved, but notification failed: ${e instanceof MailError ? e.message : e instanceof Error ? e.name : "error"}`);
+    }
+  } else console.warn(`[enquiry ${ref}] saved; email notifications are not configured`);
+  try {
+    await setEmailStatus(ref, status);
+  } catch (e) {
+    console.error(`[enquiry ${ref}] email status "${status}" not recorded: ${dbErrorCode(e)}`);
+  }
+}
+
 export async function POST(request: Request) {
+  // Requiring JSON makes browsers block cross-site form posts (they would need a CORS preflight).
+  if (!request.headers.get("content-type")?.toLowerCase().startsWith("application/json")) return json({ ok: false, code: "BAD_REQUEST" }, 415);
   if (Number(request.headers.get("content-length") ?? 0) > MAX_BODY) return json({ ok: false, code: "BAD_REQUEST" }, 413);
   let raw: Record<string, unknown>;
   try {
@@ -80,13 +110,7 @@ export async function POST(request: Request) {
   const key = typeof raw.idempotencyKey === "string" && /^[A-Za-z0-9-]{16,64}$/.test(raw.idempotencyKey) ? raw.idempotencyKey : null;
   if (!key) return json({ ok: false, code: "BAD_REQUEST" }, 400);
 
-  sweep();
-  const seen = keys.get(key);
-  if (seen?.state === "sent") return json({ ok: true, id: seen.id, duplicate: true }, 200);
-  if (seen?.state === "pending") return json({ ok: false, code: "IN_PROGRESS" }, 409);
-
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
-  if (rateLimited(ip)) return json({ ok: false, code: "RATE_LIMITED" }, 429);
+  if (rateLimited(clientIp(request))) return json({ ok: false, code: "RATE_LIMITED" }, 429);
 
   // Server-side validation against the same schema the browser uses (never trust the client).
   const values = sanitise(enquiryForm, raw);
@@ -94,33 +118,19 @@ export async function POST(request: Request) {
   if (Object.keys(errors).length) return json({ ok: false, code: "VALIDATION", errors }, 422);
   const extras = extraFields(raw);
 
-  if (!mailConfig()) return json({ ok: false, code: "EMAIL_NOT_CONFIGURED" }, 503);
+  if (!dbConfigured()) {
+    console.error("[enquiry] rejected: database is not configured (DB_HOST, DB_USER, DB_PASSWORD, DB_NAME)");
+    return json({ ok: false, code: "NOT_CONFIGURED" }, 503);
+  }
 
-  const id = enquiryIdFor(key);
-  keys.set(key, { state: "pending", id, at: Date.now() });
+  // Success is reported only after the row is stored.
+  const receivedAt = new Date();
   try {
-    const { buffer, filename, when } = await buildEnquiryWorkbook(enquiryForm, values, extras, { id, receivedAt: new Date() });
-    const mail = enquiryEmail(id, when.display);
-    const result = await sendMail({
-      ...mail,
-      replyTo: typeof values.email === "string" ? values.email : undefined,
-      attachment: { filename, content: buffer },
-      idempotencyKey: key,
-    });
-    keys.set(key, { state: "sent", id, at: Date.now() });
-    // Log only non-personal metadata.
-    console.info(`[enquiry ${id}] accepted by ${result.provider} (${result.messageId}); ${buffer.length} byte workbook`);
-    return json({ ok: true, id }, 200);
-  } catch (error) {
-    keys.delete(key); // allow a safe retry with the same key
-    if (error instanceof MailError) {
-      console.error(`[enquiry ${id}] email not accepted: ${error.message}`);
-      if (error.kind === "in-progress") return json({ ok: false, code: "IN_PROGRESS" }, 409);
-      // Same enquiry key was already used with Resend: it was NOT sent again (no duplicate email).
-      if (error.kind === "duplicate") return json({ ok: false, code: "ALREADY_SUBMITTED", id }, 409);
-      return json({ ok: false, code: "SEND_FAILED" }, 502);
-    }
-    console.error(`[enquiry ${id}] processing failed: ${error instanceof Error ? error.name : "error"}`);
-    return json({ ok: false, code: "SEND_FAILED" }, 500);
+    const { ref, duplicate } = await saveEnquiry(key, values, extras, receivedAt);
+    if (!duplicate) after(() => notify(ref, key, values, extras, receivedAt));
+    return json({ ok: true, id: ref, ...(duplicate ? { duplicate } : {}) }, 200);
+  } catch (e) {
+    console.error(`[enquiry] not saved: ${dbErrorCode(e)}`);
+    return json({ ok: false, code: "SAVE_FAILED" }, 500);
   }
 }

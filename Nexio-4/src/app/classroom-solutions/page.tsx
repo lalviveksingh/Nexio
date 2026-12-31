@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageUrl } from "@/lib/seo";
 import { classroom, classroomCapabilities, classroomUseCases, ecosystem, photos, sitePhotos, teachingWorkflow } from "@/data/content";
 import { ButtonLink, Photo, ResponsivePhoto } from "@/components/ui";
 import { Icon } from "@/components/Icon";
@@ -8,6 +9,7 @@ import { MaskReveal, Reveal, RevealGroup, RevealItem, WordReveal } from "@/compo
 import { EcosystemDiagram, SysHead } from "@/components/sys";
 
 export const metadata: Metadata = {
+  ...pageUrl("/classroom-solutions"),
   title: "Classroom Solutions",
   description:
     "Smart classrooms. Smarter learning. Interactive flat panels, OPS computing, wireless sharing, classroom audio, installation, training and support from NEXIO.",

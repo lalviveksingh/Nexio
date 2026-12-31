@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { pageUrl } from "@/lib/seo";
 import { Reveal, WordReveal } from "@/components/Motion";
 import { EnquiryForm } from "@/components/EnquiryForm";
 import { ContactDetails } from "@/components/ContactDetails";
 
 export const metadata: Metadata = {
+  ...pageUrl("/contact"),
   title: "Contact Us",
   description: "Enquire about interactive flat panels, classroom solutions, computers, displays, installation, integration or technical support from NEXIO.",
 };

@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { pageUrl } from "@/lib/seo";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { ArrowUpRight } from "lucide-react";
@@ -9,6 +11,8 @@ import { ArtCard } from "@/components/blocks";
 import { MaskReveal, Reveal, RevealGroup, RevealItem, WordReveal } from "@/components/Motion";
 import { SysHead } from "@/components/sys";
 import { Cta } from "@/components/Cta";
+
+export const metadata: Metadata = pageUrl("/");
 
 export default function HomePage() {
   const { hero } = concept;

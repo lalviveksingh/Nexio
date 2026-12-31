@@ -13,7 +13,7 @@ import { siteConfig } from "@/config/site";
 /** True only in the static GitHub Pages demo build (see scripts/build-pages.mjs). */
 const DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE === "true";
 
-type Status = "idle" | "submitting" | "success" | "not-configured" | "error" | "unknown" | "rate-limited" | "already";
+type Status = "idle" | "submitting" | "success" | "not-configured" | "error" | "unknown" | "rate-limited";
 
 const newKey = () =>
   typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
@@ -50,7 +50,7 @@ export function EnquiryForm({
   const inFlight = useRef(false);
   /**
    * Idempotency key for the current enquiry. Reused for every retry of the SAME values
-   * (so a retry never emails twice), replaced when the values change or after success.
+   * (so a retry is never saved twice), replaced when the values change or after success.
    */
   const attempt = useRef<{ key: string; fingerprint: string } | null>(null);
 
@@ -109,42 +109,24 @@ export function EnquiryForm({
       if (!attempt.current || attempt.current.fingerprint !== fingerprint) attempt.current = { key: newKey(), fingerprint };
       const payload = JSON.stringify({ ...values, website: honeypot, startedAt: startedAt.current, idempotencyKey: attempt.current.key });
 
-      // A 409 means the server is still processing this same key — wait and ask again (same key).
-      for (let tries = 0; tries < 4; tries++) {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 30_000);
-        let res: Response;
-        try {
-          res = await fetch("/api/enquiry", { method: "POST", headers: { "Content-Type": "application/json" }, body: payload, signal: controller.signal });
-        } finally {
-          clearTimeout(timer);
-        }
-        const body = (await res.json().catch(() => ({ ok: false, code: "SEND_FAILED" }))) as SubmitResponse;
-        if (body.ok) {
-          setSubmissionId(body.id);
-          setStatus("success");
-          attempt.current = null;
-          return;
-        }
-        if (body.code === "ALREADY_SUBMITTED") {
-          setSubmissionId(body.id);
-          setStatus("already");
-          return;
-        }
-        if (body.code === "IN_PROGRESS") {
-          await sleep(2500);
-          continue;
-        }
-        if (body.code === "VALIDATION") {
-          setErrors(body.errors);
-          setStatus("idle");
-          requestAnimationFrame(() => summaryRef.current?.focus());
-          return;
-        }
-        setStatus(body.code === "EMAIL_NOT_CONFIGURED" ? "not-configured" : body.code === "RATE_LIMITED" ? "rate-limited" : "error");
-        return;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 30_000);
+      let body: SubmitResponse;
+      try {
+        const res = await fetch("/api/enquiry", { method: "POST", headers: { "Content-Type": "application/json" }, body: payload, signal: controller.signal });
+        body = (await res.json()) as SubmitResponse; // a proxy error page is not JSON → "unknown" below
+      } finally {
+        clearTimeout(timer);
       }
-      setStatus("unknown");
+      if (body.ok) {
+        setSubmissionId(body.id);
+        setStatus("success");
+        attempt.current = null;
+      } else if (body.code === "VALIDATION") {
+        setErrors(body.errors);
+        setStatus("idle");
+        requestAnimationFrame(() => summaryRef.current?.focus());
+      } else setStatus(body.code === "NOT_CONFIGURED" ? "not-configured" : body.code === "RATE_LIMITED" ? "rate-limited" : "error");
     } catch {
       // Network error or timeout: the server may or may not have accepted it. Keep the key for a safe retry.
       setStatus("unknown");
@@ -167,8 +149,8 @@ export function EnquiryForm({
         <div>
           <h3>Thank you — your enquiry has been submitted.</h3>
           <p>
-            It has been accepted for delivery to the NEXIO team{submissionId ? ` (reference ${submissionId})` : ""}. We will reply
-            using the contact details you provided.
+            It has been received by the NEXIO team{submissionId ? ` (reference ${submissionId})` : ""}. We will reply using the
+            contact details you provided.
           </p>
           <button type="button" className="btn btn-secondary" onClick={() => { setStatus("idle"); setValues({ enquiryType: "", sourcePage: source }); setSubmitted(false); }}>
             Send another enquiry
@@ -360,8 +342,8 @@ export function EnquiryForm({
             <div>
               <h3>Your enquiry could not be sent</h3>
               <p>
-                Our email service did not accept it, so NEXIO has <strong>not</strong> received it yet. Your details are still in the
-                form — press <strong>Send enquiry</strong> again in a moment, or contact us by phone or WhatsApp.
+                It could not be saved, so NEXIO has <strong>not</strong> received it yet. Your details are still in the form — press{" "}
+                <strong>Send enquiry</strong> again in a moment, or contact us by phone or WhatsApp.
               </p>
             </div>
           </div>
@@ -374,19 +356,6 @@ export function EnquiryForm({
               <p>
                 The connection was interrupted, so we can’t tell whether it reached us. Your details are still in the form — press
                 <strong> Send enquiry</strong> again. Retrying the same enquiry will not send a duplicate.
-              </p>
-            </div>
-          </div>
-        )}
-        {status === "already" && (
-          <div className="form-status form-status-info">
-            <Info size={22} aria-hidden="true" />
-            <div>
-              <h3>This enquiry was already submitted</h3>
-              <p>
-                An earlier attempt with these same details{submissionId ? ` (reference ${submissionId})` : ""} was already handed to our
-                email service, so it was <strong>not sent again</strong> to avoid a duplicate. If you are unsure it reached us, please
-                call or WhatsApp NEXIO, or change your message to send a new enquiry.
               </p>
             </div>
           </div>

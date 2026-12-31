@@ -6,16 +6,12 @@
  *   1. RESEND_API_KEY set      → Resend HTTP API (sends an Idempotency-Key, so a retried
  *                                request with the same key is not emailed twice — Resend keeps keys ~24h)
  *   2. SMTP_HOST/USER/PASS set → SMTP via nodemailer (e.g. Gmail with an app password)
- *   3. neither                 → not configured (the site says so honestly)
+ *   3. neither                 → no notification; the enquiry is still saved in the database
  */
 import nodemailer from "nodemailer";
 
-/**
- * Backend notification recipient (NOT the public contact email, which lives in src/config/site.ts).
- * Temporary default: the Resend account owner's address. When NEXIO's official inbox is ready,
- * set NEXIO_ENQUIRY_EMAIL=nexiordtech@gmail.com on the server — no code change needed.
- */
-const DEFAULT_TO = "lalviveksingh2@gmail.com";
+/** Notification recipient when NEXIO_ENQUIRY_EMAIL is not set. */
+const DEFAULT_TO = "nexiordtech@gmail.com";
 
 function env(name: string) {
   const v = process.env[name]?.trim();
@@ -54,22 +50,15 @@ export type Message = {
   idempotencyKey: string;
 };
 
-export class MailError extends Error {
-  constructor(
-    message: string,
-    /** "retryable": safe to retry with the same key; "in-progress": a request with this key is still running. */
-    public kind: "retryable" | "in-progress" | "duplicate" | "fatal",
-  ) {
-    super(message);
-  }
-}
+/** Message is safe to log: it never contains customer data. */
+export class MailError extends Error {}
 
 const XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
 /** Returns the provider's message id once the provider has ACCEPTED the email. */
 export async function sendMail(m: Message): Promise<{ provider: Provider; messageId: string }> {
   const cfg = mailConfig();
-  if (!cfg) throw new MailError("EMAIL_NOT_CONFIGURED", "fatal");
+  if (!cfg) throw new MailError("EMAIL_NOT_CONFIGURED");
 
   if (cfg.provider === "resend") {
     const controller = new AbortController();
@@ -96,24 +85,24 @@ export async function sendMail(m: Message): Promise<{ provider: Provider; messag
         }),
       });
     } catch (e) {
-      throw new MailError(`Resend request failed: ${e instanceof Error ? e.name : "error"}`, "retryable");
+      throw new MailError(`Resend request failed: ${e instanceof Error ? e.name : "error"}`);
     } finally {
       clearTimeout(timer);
     }
     const body = (await res.json().catch(() => ({}))) as { id?: string; name?: string; message?: string };
     if (res.ok && body.id) return { provider: "resend", messageId: body.id };
-    // 409 concurrent_idempotent_requests: the first request with this key is still running.
-    // 409 invalid_idempotent_request: this key was already used — Resend refuses to send it again.
-    if (res.status === 409)
-      throw new MailError(`Resend 409 ${body.name ?? ""}`, body.name === "concurrent_idempotent_requests" ? "in-progress" : "duplicate");
     // Resend's message explains configuration problems (e.g. unverified sender); it contains no customer data.
-    throw new MailError(`Resend ${res.status} ${body.name ?? ""}: ${(body.message ?? "").slice(0, 200)}`, res.status >= 500 || res.status === 429 ? "retryable" : "fatal");
+    throw new MailError(`Resend ${res.status} ${body.name ?? ""}: ${(body.message ?? "").slice(0, 200)}`);
   }
+
+  const local = cfg.host === "localhost" || cfg.host === "127.0.0.1";
 
   const transporter = nodemailer.createTransport({
     host: cfg.host,
     port: cfg.port,
     secure: cfg.secure,
+    // Port 587: never send the password unencrypted. (A mail server on this same machine may have no TLS.)
+    requireTLS: !cfg.secure && !local,
     auth: { user: cfg.user, pass: cfg.pass },
     connectionTimeout: 10_000,
     socketTimeout: 15_000,
@@ -122,7 +111,8 @@ export async function sendMail(m: Message): Promise<{ provider: Provider; messag
     const info = await transporter.sendMail({
       from: cfg.from,
       to: cfg.to,
-      replyTo: m.replyTo,
+      // Object form: the customer-typed address is used as one literal address, never parsed as a list.
+      replyTo: m.replyTo ? { name: "", address: m.replyTo } : undefined,
       subject: m.subject,
       text: m.text,
       html: m.html,
@@ -131,7 +121,9 @@ export async function sendMail(m: Message): Promise<{ provider: Provider; messag
     });
     return { provider: "smtp", messageId: info.messageId };
   } catch (e) {
-    throw new MailError(`SMTP send failed: ${e instanceof Error ? e.message.split("\n")[0] : "error"}`, "retryable");
+    // Code only (e.g. "EAUTH 535"): server replies can quote addresses.
+    const { code, responseCode } = (e ?? {}) as { code?: string; responseCode?: number };
+    throw new MailError(`SMTP ${code ?? "error"} ${responseCode ?? ""}`.trim());
   }
 }
 
