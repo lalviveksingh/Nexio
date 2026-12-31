@@ -10,7 +10,7 @@ Pushing to GitHub does not publish the site on MilesWeb. These steps do.
 | Branch | `main` |
 | Application folder / working directory | `Nexio-4` (relative to the repository root, i.e. `<where mPanel clones the repo>/Nexio-4`) |
 | Mode | Production |
-| Node.js version | **24** (LTS). 22 also works. Do not use 20 or older. |
+| Node.js version | **26.15.1** (LTS). Tested fallback: **24.24.0** (LTS). Stay on the 26 or 24 line; do not use 20 or older. |
 | Install command | `npm ci` |
 | Build command | `npm run build` |
 | Startup command | `npm start` |
