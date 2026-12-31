@@ -2,16 +2,21 @@
  * Server-side email delivery with the Excel attachment. Imported only by the API route.
  * Credentials come only from environment variables — never from client code.
  *
+ * Recipient: ENQUIRY_NOTIFICATION_TO only. There is no fallback address: if it is missing or is
+ * not one plain address, notifications count as not configured.
+ *
  * Provider selection:
- *   1. RESEND_API_KEY set      → Resend HTTP API (sends an Idempotency-Key, so a retried
- *                                request with the same key is not emailed twice — Resend keeps keys ~24h)
- *   2. SMTP_HOST/USER/PASS set → SMTP via nodemailer (e.g. Gmail with an app password)
- *   3. neither                 → no notification; the enquiry is still saved in the database
+ *   1. any of SMTP_HOST/USER/PASS set → SMTP; all three are needed, otherwise not configured
+ *   2. no SMTP settings, RESEND_API_KEY set → Resend HTTP API
+ *   3. neither → no notification; the enquiry is still saved in the database
  */
 import nodemailer from "nodemailer";
 
-/** Notification recipient when NEXIO_ENQUIRY_EMAIL is not set. */
-const DEFAULT_TO = "nexiordtech@gmail.com";
+/** Sender of every notification. The mail server must allow SMTP_USER to send as this address. */
+const FROM = { name: "NEXIO R&D TECH PRIVATE LIMITED", address: "enquiries@nexiordtech.com" };
+
+/** Exactly one plain address: no lists and no display names. */
+const ONE_ADDRESS = /^[^\s@,;:<>"]+@[^\s@,;:<>"]+\.[^\s@,;:<>"]+$/;
 
 function env(name: string) {
   const v = process.env[name]?.trim();
@@ -21,24 +26,19 @@ function env(name: string) {
 export type Provider = "resend" | "smtp";
 
 export function mailConfig() {
-  const to = env("NEXIO_ENQUIRY_EMAIL") ?? env("ENQUIRY_TO_EMAIL") ?? DEFAULT_TO;
-  const resendKey = env("RESEND_API_KEY");
-  if (resendKey) {
-    // Without a verified domain Resend only allows onboarding@resend.dev, and only to the
-    // Resend account owner's own address — see README "Email service setup".
-    const from = env("NEXIO_FROM_EMAIL") ?? "NEXIO Website <onboarding@resend.dev>";
-    return { provider: "resend" as const, to, from, resendKey };
-  }
+  const to = env("ENQUIRY_NOTIFICATION_TO");
+  if (!to || !ONE_ADDRESS.test(to)) return null;
   const host = env("SMTP_HOST");
   const user = env("SMTP_USER");
   const pass = env("SMTP_PASS");
-  if (host && user && pass) {
+  if (host || user || pass) {
+    if (!host || !user || !pass) return null;
     const port = Number(env("SMTP_PORT") ?? 587);
     const secure = (env("SMTP_SECURE") ?? (port === 465 ? "true" : "false")) === "true";
-    const from = env("NEXIO_FROM_EMAIL") ?? env("ENQUIRY_FROM_EMAIL") ?? `NEXIO Website <${user}>`;
-    return { provider: "smtp" as const, to, from, host, port, secure, user, pass };
+    return { provider: "smtp" as const, to, host, port, secure, user, pass };
   }
-  return null;
+  const resendKey = env("RESEND_API_KEY");
+  return resendKey ? { provider: "resend" as const, to, resendKey } : null;
 }
 
 export type Message = {
@@ -75,7 +75,7 @@ export async function sendMail(m: Message): Promise<{ provider: Provider; messag
           "Idempotency-Key": `nexio-enquiry/${m.idempotencyKey}`,
         },
         body: JSON.stringify({
-          from: cfg.from,
+          from: `${FROM.name} <${FROM.address}>`,
           to: [cfg.to],
           reply_to: m.replyTo,
           subject: m.subject,
@@ -109,7 +109,7 @@ export async function sendMail(m: Message): Promise<{ provider: Provider; messag
   });
   try {
     const info = await transporter.sendMail({
-      from: cfg.from,
+      from: FROM,
       to: cfg.to,
       // Object form: the customer-typed address is used as one literal address, never parsed as a list.
       replyTo: m.replyTo ? { name: "", address: m.replyTo } : undefined,

@@ -106,7 +106,7 @@ Browser form (schema-driven validation, one idempotency key per enquiry)
       validated again on the server against the same schema
       INSERT into MySQL `enquiries` (parameterised)
   ← success + reference, only once the row is saved
-      afterwards: email to NEXIO_ENQUIRY_EMAIL with the enquiry as an .xlsx attachment
+      afterwards: email to ENQUIRY_NOTIFICATION_TO with the enquiry as an .xlsx attachment
 ```
 
 | File | Role |

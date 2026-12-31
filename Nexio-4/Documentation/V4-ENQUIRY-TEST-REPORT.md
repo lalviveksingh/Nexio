@@ -63,13 +63,13 @@ The generated workbook (`sample-enquiry-NEXIO_Enquiry_test.xlsx`, test data only
 **Hosting context:**
 - These tests ran the server build locally (`next start`) with the real Resend key in the git-ignored `.env.local`.
 - The live site is on **GitHub Pages**, which cannot run the backend (see §6).
-- Resend account owner: `lalviveksingh2@gmail.com`. The recipient comes from `NEXIO_ENQUIRY_EMAIL`, whose temporary default is that address.
+- Resend account owner: a developer test inbox. The recipient comes from `NEXIO_ENQUIRY_EMAIL`, whose temporary default is that address.
 
 **Results, by level of confirmation.** Each of the three levels was checked separately: request accepted, email delivered, email received in the inbox.
 
 | # | Test | Accepted by Resend | Received in inbox | Attachment verified |
 |---|---|---|---|---|
-| 1 | Classroom enquiry via the form (12:37 UTC) | Yes, NX-785818C3 | Yes, lalviveksingh2@gmail.com | Opened in Excel 16: 16 fields correct |
+| 1 | Classroom enquiry via the form (12:37 UTC) | Yes, NX-785818C3 | Yes, developer test inbox | Opened in Excel 16: 16 fields correct |
 | 2 | Product enquiry via the form, **double-clicked** Send (12:49 UTC) | Yes, NX-657161CA, one send logged | Yes, exactly one email | Opened in Excel 16: 14 fields correct (ID, IST date/time, name, company, email, phone, category, product, multi-line requirements, city, quantity, installation, source page), filter on, bold header |
 | 3 | Same enquiry key sent again **after a server restart** (memory wiped) | Refused by Resend (`409 invalid_idempotent_request`) | **No second email** (inbox holds one email for NX-7E17153D) | — |
 | 4 | Server started with an **invalid API key** | Rejected (`401`) → site returns `502 SEND_FAILED` | None | — |

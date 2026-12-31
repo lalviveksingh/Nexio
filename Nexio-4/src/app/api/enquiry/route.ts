@@ -79,7 +79,7 @@ async function notify(ref: string, key: string, values: Values, extras: Record<s
       // Log only non-personal metadata.
       console.error(`[enquiry ${ref}] saved, but notification failed: ${e instanceof MailError ? e.message : e instanceof Error ? e.name : "error"}`);
     }
-  } else console.warn(`[enquiry ${ref}] saved; email notifications are not configured`);
+  } else console.warn(`[enquiry ${ref}] saved; email notifications are not configured (ENQUIRY_NOTIFICATION_TO, SMTP_HOST, SMTP_USER, SMTP_PASS)`);
   try {
     await setEmailStatus(ref, status);
   } catch (e) {

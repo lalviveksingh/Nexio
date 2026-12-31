@@ -38,18 +38,25 @@ function run(cmd, args, env = {}) {
   children.push(c);
 }
 // Every mail setting is set explicitly (even if empty) so values in a local .env.local are never used.
-const noMail = { RESEND_API_KEY: "", RESEND_API_BASE: "http://127.0.0.1:2626", SMTP_HOST: "", SMTP_USER: "", SMTP_PASS: "", NEXIO_ENQUIRY_EMAIL: "", ENQUIRY_TO_EMAIL: "", NEXIO_FROM_EMAIL: "", ENQUIRY_FROM_EMAIL: "" };
+const noMail = { RESEND_API_KEY: "", RESEND_API_BASE: "http://127.0.0.1:2626", SMTP_HOST: "", SMTP_USER: "", SMTP_PASS: "", ENQUIRY_NOTIFICATION_TO: "" };
+const INBOX = "enquiries@nexiordtech.com";
+const smtp = { ENQUIRY_NOTIFICATION_TO: INBOX, SMTP_HOST: "127.0.0.1", SMTP_PORT: "2525", SMTP_SECURE: "false", SMTP_USER: INBOX, SMTP_PASS: "test" };
+// Settings that must never decide who sends or receives: variables of earlier versions, and a leftover Resend key.
+const stale = { NEXIO_ENQUIRY_EMAIL: "old@example.test", ENQUIRY_TO_EMAIL: "old@example.test", NEXIO_FROM_EMAIL: "Old <old@example.test>", ENQUIRY_FROM_EMAIL: "old@example.test", RESEND_API_KEY: "re_test_stale" };
 const dbEnv = { DB_HOST: DB.host, DB_PORT: String(DB.port), DB_USER: DB.user, DB_PASSWORD: DB.password, DB_NAME: DB.database, DB_SSL: "" };
 const next = (port, env) => run(process.execPath, ["node_modules/next/dist/bin/next", "start", "-H", "0.0.0.0"], { NODE_ENV: "production", PORT: String(port), ...noMail, ...dbEnv, ...env });
-const SMTP = 3014, RESEND = 3015, NO_DB = 3016, DB_DOWN = 3017, NO_MAIL = 3018;
+const SMTP = 3014, RESEND = 3015, NO_DB = 3016, DB_DOWN = 3017, NO_MAIL = 3018, NO_PASS = 3019, NO_TO = 3020, BAD_LOGIN = 3021;
 
 run("python", [join(here, "fake_smtp.py"), "2525", file("mail.txt")]);
 run("python", [join(here, "mock_resend.py"), "2626", file("resend.jsonl"), file("mode")]);
-next(SMTP, { SMTP_HOST: "127.0.0.1", SMTP_PORT: "2525", SMTP_SECURE: "false", SMTP_USER: "website@example.test", SMTP_PASS: "test" });
-next(RESEND, { RESEND_API_KEY: "re_test_mock", NEXIO_FROM_EMAIL: "NEXIO Website <enquiries@example.test>" });
+next(SMTP, { ...smtp, ...stale });
+next(RESEND, { ENQUIRY_NOTIFICATION_TO: INBOX, RESEND_API_KEY: "re_test_mock" });
 next(NO_DB, { DB_HOST: "", DB_USER: "", DB_PASSWORD: "", DB_NAME: "" });
 next(DB_DOWN, { DB_PORT: "1" });
 next(NO_MAIL, {});
+next(NO_PASS, { ...smtp, ...stale, SMTP_PASS: "" });
+next(NO_TO, { ...smtp, ...stale, ENQUIRY_NOTIFICATION_TO: "" });
+next(BAD_LOGIN, { ...smtp, ...stale, SMTP_PASS: "wrong" });
 
 /* ------------------------------------------------------------------ helpers */
 const base = {
@@ -99,7 +106,7 @@ try {
   const row = async (ref) => (await db.query("SELECT * FROM enquiries WHERE enquiry_ref = ?", [ref]))[0][0];
   const count = async () => (await db.query("SELECT COUNT(*) n FROM enquiries"))[0][0].n;
 
-  for (const p of [SMTP, RESEND, NO_DB, DB_DOWN, NO_MAIL]) if (!(await until(() => fetch(`http://127.0.0.1:${p}/robots.txt`).then((r) => r.ok, () => false), 30_000))) throw new Error(`server ${p} did not start`);
+  for (const p of [SMTP, RESEND, NO_DB, DB_DOWN, NO_MAIL, NO_PASS, NO_TO, BAD_LOGIN]) if (!(await until(() => fetch(`http://127.0.0.1:${p}/robots.txt`).then((r) => r.ok, () => false), 30_000))) throw new Error(`server ${p} did not start`);
 
   /* Save + SMTP notification */
   const sent = fresh();
@@ -113,7 +120,8 @@ try {
   check("saved: submitted_at is current UTC", Math.abs(Date.now() - d.submitted_at.getTime()) < 60_000);
   check("email: SMTP accepted, email_status = sent", await until(async () => (await row(r.body.id)).email_status === "sent"));
   const m = mails()[0] ?? "";
-  check("email: default recipient is the NEXIO inbox", /^To: nexiordtech@gmail\.com/m.test(m));
+  check("email: To is exactly the company inbox", /^To: enquiries@nexiordtech\.com\r?$/m.test(m) && !/^(Cc|Bcc):/im.test(m), m.slice(0, 600));
+  check("email: From is the company name and address", /^From: "?NEXIO R&D TECH PRIVATE LIMITED"? <enquiries@nexiordtech\.com>\r?$/m.test(m), m.slice(0, 600));
   check("email: reply-to is the customer; reference in body", /^Reply-To: test\.customer@example\.com/m.test(m) && m.includes(r.body.id));
 
   /* Duplicates */
@@ -139,6 +147,23 @@ try {
   }
   const last = await post(NO_MAIL, fresh());
   check("no mail settings: still saved, email_status = not_configured", last.body.ok && (await until(async () => (await row(last.body.id)).email_status === "not_configured")));
+
+  /* Notification settings and failures */
+  const resendCalls = resends().length;
+  const statusOf = async (port, body = fresh()) => {
+    const x = await post(port, body);
+    if (!x.body.ok) return `HTTP ${x.status}`;
+    await until(async () => (await row(x.body.id)).email_status !== "pending");
+    return (await row(x.body.id)).email_status;
+  };
+  const mailCount = mails().length;
+  check("no SMTP password: saved, not_configured", (await statusOf(NO_PASS)) === "not_configured");
+  check("no ENQUIRY_NOTIFICATION_TO: saved, not_configured, no fallback address", (await statusOf(NO_TO)) === "not_configured");
+  check("SMTP login refused: saved, failed", (await statusOf(BAD_LOGIN)) === "failed");
+  check("none of these sent an email by any route", mails().length === mailCount && resends().length === resendCalls);
+  check("email: a customer's Gmail address is only the Reply-To", (await statusOf(SMTP, fresh({ email: "some.customer@gmail.com" }))) === "sent" && /^Reply-To: some\.customer@gmail\.com\r?$/m.test(mails().at(-1)));
+  const envelopes = mails().map((x) => x.split(/\r?\n/).filter((l) => l.startsWith("ENVELOPE")).join(" "));
+  check("email: every message was delivered from and to the company inbox only", envelopes.length >= 3 && envelopes.every((e) => /^ENVELOPE MAIL FROM:<enquiries@nexiordtech\.com>[^<]* ENVELOPE RCPT TO:<enquiries@nexiordtech\.com>[^<]*$/.test(e)), envelopes.join(" | "));
 
   /* Rejections */
   const before = await count();
@@ -166,6 +191,7 @@ try {
   const q = await post(RESEND, fresh());
   check("Resend: accepted, email_status = sent", q.body.ok && (await until(async () => (await row(q.body.id)).email_status === "sent")));
   const rec = resends().at(-1);
+  check("Resend: same recipient, sender and reply-to", JSON.stringify([rec.payload.to, rec.payload.from, rec.payload.reply_to]) === JSON.stringify([[INBOX], `NEXIO R&D TECH PRIVATE LIMITED <${INBOX}>`, base.email]), JSON.stringify(rec.payload.to));
   const sheet = await workbook(Buffer.from(rec.payload.attachments[0].content, "base64"));
   check("Excel: attachment opens with the enquiry", sheet["Enquiry ID"] === q.body.id && sheet["Requirements"] === base.message && sheet["Preferred Call Time"] === base.preferredCallTime && sheet["Quantity"] === "6");
   writeFileSync(file("mode"), "fail500");

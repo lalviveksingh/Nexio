@@ -1,5 +1,6 @@
-"""Minimal local SMTP sink for testing (127.0.0.1 only). Accepts AUTH and writes each message to a file."""
-import socket, sys, threading
+"""Minimal local SMTP sink for testing (127.0.0.1 only). Writes each message and its envelope to a file.
+AUTH PLAIN is accepted unless the password is "wrong"."""
+import base64, socket, sys, threading
 
 PORT = int(sys.argv[1]); OUT = sys.argv[2]
 
@@ -8,7 +9,7 @@ def handle(conn):
     def send(line):
         f.write((line + "\r\n").encode()); f.flush()
     send("220 localhost test SMTP")
-    data_mode = False; buf = []
+    data_mode = False; buf = []; envelope = []
     while True:
         line = f.readline()
         if not line:
@@ -18,8 +19,8 @@ def handle(conn):
             if text == ".":
                 data_mode = False
                 with open(OUT, "a", encoding="utf-8") as o:
-                    o.write("\n".join(buf) + "\n=====END=====\n")
-                buf = []
+                    o.write("\n".join(envelope + buf) + "\n=====END=====\n")
+                buf = []; envelope = []
                 send("250 OK queued")
             else:
                 buf.append(text)
@@ -30,10 +31,13 @@ def handle(conn):
         elif cmd.startswith("HELO"):
             send("250 OK")
         elif cmd.startswith("AUTH PLAIN"):
-            send("235 Authentication successful")
+            ok = not base64.b64decode(text.split()[-1]).endswith(b"\0wrong")
+            send("235 Authentication successful" if ok else "535 Authentication failed")
         elif cmd.startswith("AUTH LOGIN"):
             send("334 VXNlcm5hbWU6"); f.readline(); send("334 UGFzc3dvcmQ6"); f.readline(); send("235 Authentication successful")
-        elif cmd.startswith("MAIL") or cmd.startswith("RCPT") or cmd.startswith("RSET") or cmd.startswith("NOOP"):
+        elif cmd.startswith("MAIL") or cmd.startswith("RCPT"):
+            envelope.append("ENVELOPE " + text); send("250 OK")
+        elif cmd.startswith("RSET") or cmd.startswith("NOOP"):
             send("250 OK")
         elif cmd.startswith("DATA"):
             data_mode = True; send("354 End data with <CR><LF>.<CR><LF>")

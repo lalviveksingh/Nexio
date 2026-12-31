@@ -1,4 +1,4 @@
-# CLAUDE IMPLEMENTATION PROMPT — NEXIO CONCEPT 02: Intelligent Systems
+# IMPLEMENTATION BRIEF — NEXIO CONCEPT 02: Intelligent Systems
 
 You are acting as an elite **creative director, brand designer, senior product/UX designer, art director, motion designer and senior frontend engineer**. Your job is to build a visually exceptional, complete, responsive NEXIO corporate website concept from the attached assets. Treat this as a premium brand launch for an ambitious Indian technology company, not as a generic template exercise.
 
@@ -6,7 +6,7 @@ You are acting as an elite **creative director, brand designer, senior product/U
 
 Implement one complete, clickable, six-page website for NEXIO R&D TECH PRIVATE LIMITED using this concept only: **Intelligent Systems**. It must work across desktop, laptop, tablet and mobile. Include all core routes, light/dark theme behaviour, catalogue interactions, enquiry form UI and a server-side email integration architecture that can be configured later. Do not stop after a moodboard, static mockup, design explanation or homepage screenshot: implement the actual website in the available code workspace.
 
-This prompt and the ZIP are for one concept. Run each of the three concepts in a separate folder, branch or workspace so the three directions remain independent. Do not overwrite another concept's project.
+This brief and the ZIP are for one concept. Run each of the three concepts in a separate folder, branch or workspace so the three directions remain independent. Do not overwrite another concept's project.
 
 ## 2. Read the attached ZIP before coding
 
